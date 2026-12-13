@@ -12,10 +12,13 @@ export interface Toast {
 interface UiState {
   cartOpen: boolean
   menuOpen: boolean
+  /** La barra fija de compra de la ficha está a la vista (solo teléfono). */
+  buyBarOpen: boolean
   toasts: Toast[]
   openCart: () => void
   closeCart: () => void
   toggleMenu: (open?: boolean) => void
+  setBuyBarOpen: (open: boolean) => void
   toast: (text: string, action?: Toast['action']) => void
   dismiss: (id: number) => void
 }
@@ -25,11 +28,13 @@ let seq = 0
 export const useUi = create<UiState>()((set, get) => ({
   cartOpen: false,
   menuOpen: false,
+  buyBarOpen: false,
   toasts: [],
 
   openCart: () => set({ cartOpen: true, menuOpen: false }),
   closeCart: () => set({ cartOpen: false }),
   toggleMenu: (open) => set((s) => ({ menuOpen: open ?? !s.menuOpen, cartOpen: false })),
+  setBuyBarOpen: (open) => set({ buyBarOpen: open }),
 
   toast: (text, action) => {
     seq += 1

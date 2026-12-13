@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Price } from '@/components/ui/Price'
+import { useUi } from '@/lib/ui'
 
 /**
  * BARRA FIJA DE COMPRA — solo en teléfono
@@ -30,6 +31,22 @@ export function StickyBuyBar({
 }) {
   const sentinel = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
+  const setBuyBarOpen = useUi((s) => s.setBuyBarOpen)
+  const mostrada = visible && href !== null && !soldOut
+
+  // Avisa al botón flotante de WhatsApp para que se aparte: ocupa el mismo
+  // rincón y tapaba el «Comprar por WhatsApp» de esta barra. Solo cuenta en
+  // teléfono, que es donde la barra existe (`lg:hidden`).
+  useEffect(() => {
+    const telefono = window.matchMedia('(max-width: 1023.98px)')
+    const avisar = () => setBuyBarOpen(mostrada && telefono.matches)
+    avisar()
+    telefono.addEventListener('change', avisar)
+    return () => {
+      telefono.removeEventListener('change', avisar)
+      setBuyBarOpen(false)
+    }
+  }, [mostrada, setBuyBarOpen])
 
   useEffect(() => {
     const node = sentinel.current

@@ -15,7 +15,7 @@ import { whatsappUrl } from '@/lib/whatsapp'
  * la ficha y del checkout dejaba fuera al que llega a la portada con una duda
  * y no quiere recorrer el catálogo para preguntarla.
  *
- * Tres decisiones que no son obvias:
+ * Cuatro decisiones que no son obvias:
  *
  *   1. **No aparece hasta que la cortina de entrada terminó.** Un botón fijo
  *      pintándose por encima de la intro rompe la puesta en escena, y en móvil
@@ -23,7 +23,9 @@ import { whatsappUrl } from '@/lib/whatsapp'
  *   2. **Se aparta cuando el carrito está abierto.** El panel del carrito
  *      ocupa el mismo rincón; superpuestos, el botón queda encima del «Quitar»
  *      de la última línea y se toca sin querer.
- *   3. **En el checkout no se dibuja.** Ahí ya hay una barra fija con el botón
+ *   3. **Se aparta también ante la barra fija de compra de la ficha** (en
+ *      teléfono), por la misma razón que el punto siguiente.
+ *   4. **En el checkout no se dibuja.** Ahí ya hay una barra fija con el botón
  *      de enviar el pedido; dos verdes compitiendo por el mismo gesto es una
  *      forma segura de que el cliente toque el que no cierra la venta.
  *
@@ -34,6 +36,7 @@ export function WhatsappFab() {
   const { t } = useI18n()
   const introLista = useIntroDone()
   const cartOpen = useUi((s) => s.cartOpen)
+  const buyBarOpen = useUi((s) => s.buyBarOpen)
   const [enCheckout, setEnCheckout] = useState(false)
 
   // La ruta se mira en el cliente porque este componente vive en el layout,
@@ -60,7 +63,7 @@ export function WhatsappFab() {
       target="_blank"
       rel="noopener noreferrer"
       className="u-wa-fab"
-      data-hidden={cartOpen ? 'true' : undefined}
+      data-hidden={cartOpen || buyBarOpen ? 'true' : undefined}
       aria-label={`${t('wa.fabLabel')} — ${CONTACT.whatsappDisplay}`}
     >
       {/*

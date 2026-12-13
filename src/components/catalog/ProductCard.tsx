@@ -99,13 +99,19 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
 
           <div className="mt-auto flex items-end justify-between gap-3 pt-4">
             <span className="flex flex-col">
+              {/* El renglón del precio tachado se reserva siempre: si no, las
+                  fichas con descuento bajan su botón y la fila queda dispareja. */}
               {off ? (
                 <Price
                   usd={product.listPriceUsd ?? product.priceUsd}
                   strike
                   className="font-mono text-[0.6875rem] text-fg-low"
                 />
-              ) : null}
+              ) : (
+                <span className="invisible font-mono text-[0.6875rem]" aria-hidden="true">
+                  &nbsp;
+                </span>
+              )}
               <Price usd={product.priceUsd} className="font-mono text-base font-medium text-fg" />
             </span>
             <span
