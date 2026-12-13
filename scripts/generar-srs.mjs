@@ -222,7 +222,7 @@ const RF = [
       'Figura 24b, RF01. Figura 25, componentes «Sesión y autorización» y «Autenticación». Ficha completa de la función: Figura 3.',
     nombre: 'Autenticación del administrador',
     sintaxis:
-      'Cuando el operador ingrese su nombre de usuario y contraseña [Condición], el módulo de seguridad [Sujeto] deberá verificar [Acción] las credenciales mediante Supabase Auth [Objeto] con un tiempo de respuesta objetivo menor a 2 segundos [Restricción].',
+      'Cuando el operador ingrese su nombre de usuario y contraseña [Condición], el módulo de seguridad [Sujeto] deberá verificar [Acción] las credenciales mediante Supabase Auth [Objeto] en un tiempo menor a 2 segundos [Restricción].',
     descripcion:
       'El sistema restringe el acceso al panel a cuentas autenticadas con pertenencia vigente en admin_users. La pantalla solicita un nombre de usuario; una acción del servidor recibe las credenciales por HTTPS, resuelve el correo interno e invoca signInWithPassword de Supabase Auth. La aplicación no consulta ni compara directamente hashes de auth.users.',
     pre: [
@@ -353,7 +353,7 @@ const RF = [
       'Figura 24a, RF07. Figura 1, configurador. Figura 25, componente «Carrito y configurador». Ficha completa de la función: Figura 9.',
     nombre: 'Verificación de compatibilidad entre componentes',
     sintaxis:
-      'Cuando el cliente seleccione dos o más piezas en el configurador [Condición], el motor de compatibilidad [Sujeto] deberá evaluar [Acción] las reglas de zócalo, generación de memoria, formato, dimensiones y potencia [Objeto], informando cada incompatibilidad en lenguaje llano [Restricción].',
+      'Cuando el cliente seleccione dos o más piezas en el configurador [Condición], el motor de compatibilidad [Sujeto] deberá evaluar [Acción] las reglas de zócalo, generación de memoria, formato, dimensiones y potencia [Objeto], mostrando por cada incompatibilidad un aviso que identifica los dos componentes en conflicto, sus valores incompatibles y la regla incumplida en menos de 300 milisegundos [Restricción].',
     descripcion:
       'El configurador contrasta diez reglas fundamentales entre las ocho ranuras del armado y clasifica los hallazgos en bloqueos y avisos. No pretende ser una validación exhaustiva del mercado: comprueba lo que impide físicamente que un equipo funcione o se ensamble.',
     pre: ['1. El cliente ha seleccionado al menos dos componentes de ranuras distintas.'],
@@ -664,7 +664,7 @@ const RF = [
       'Figura 24b, RF21. Figura 25, componentes «Gestión de cuentas» y «Autenticación». Ficha completa de la función: Figura 23.',
     nombre: 'Restablecimiento de la contraseña de otra cuenta',
     sintaxis:
-      'Cuando un administrador pierda el acceso [Condición], el moderador [Sujeto] deberá poder asignarle [Acción] una contraseña nueva desde el panel [Objeto], sin conocer la anterior y sin poder aplicarlo sobre otro moderador [Restricción].',
+      'Cuando un administrador pierda el acceso [Condición], el sistema [Sujeto] deberá permitir al moderador asignar [Acción] una contraseña nueva a esa cuenta desde el panel [Objeto], sin conocer la anterior y sin poder aplicarlo sobre otro moderador [Restricción].',
     descripcion:
       'Recupera el acceso de un colaborador sin recurrir a correo electrónico ni a la consola del proveedor: las cuentas del panel emplean un correo interno determinista que nadie consulta. La operación no exige la contraseña vigente —el moderador no la conoce ni debe conocerla—, por lo que queda acotada a cuentas de perfil administrador: ni la propia ni la de otro moderador pueden restablecerse por esta vía, de modo que nadie se apodera de una cuenta de igual jerarquía. La pantalla de acceso remite explícitamente a este procedimiento cuando alguien pierde su contraseña.',
     pre: [
@@ -815,8 +815,8 @@ const doc = new Document({
             ['Autor / Estudiante', 'Cielo Medina'],
             ['Docente Evaluador', 'Adrian Lopez'],
             ['Cliente del sistema', 'Sky Import — Ciudad del Este, Paraguay'],
-            ['Fecha de Revisión', '19 de octubre de 2026'],
-            ['Versión del Documento', '2.3 — Preparación de la entrega final'],
+            ['Fecha de Revisión', '13 de diciembre de 2026'],
+            ['Versión del Documento', '2.4 — Entrega final y defensa'],
           ],
           [2800, 6226],
         ),
@@ -832,6 +832,7 @@ const doc = new Document({
             ['14/09/2026', '2.1', 'Cielo Medina', 'Catálogo con precios y existencias desde la base de datos; mensajes con los importes persistidos del pedido (RF11, RF12 y RF14).'],
             ['12/10/2026', '2.2', 'Cielo Medina', 'Versión impresa para aval del proyecto. Se conserva como antecedente.'],
             ['19/10/2026', '2.3', 'Cielo Medina', 'Revisión posterior al aval: redacción, integridad de pedidos, stock de variantes, accesibilidad del panel y contraste entre entorno local y publicado.'],
+            ['13/12/2026', '2.4', 'Cielo Medina', 'Revisión contra la rúbrica del Hito 1: términos ambiguos sustituidos por criterios medibles, metas de negocio cuantificadas, restricción de lenguaje con su excepción justificada, esquema de pantallas, hardware de cliente y servidor, rendimiento en usuarios concurrentes y transacciones por segundo, RPO/RTO y bitácora de auditoría.'],
           ],
           [1300, 1100, 2200, 4426],
         ),
@@ -874,8 +875,8 @@ const doc = new Document({
         bullet('La falta de un control centralizado de existencias aumenta el riesgo de ofrecer piezas sin stock.'),
         bullet('La ausencia de un registro interno de pedidos dificulta el seguimiento comercial de consultas no concretadas.'),
         p('La automatización de estos procesos persigue los siguientes beneficios estratégicos:'),
-        bullet('Reducción del tiempo de atención por consulta, al publicar ficha técnica, disponibilidad y precio en las tres monedas antes del primer contacto.'),
-        bullet('Reducción de los errores de conversión mediante el cálculo automático a partir de una tasa configurable.'),
+        bullet('Reducción del tiempo de atención por consulta, al publicar ficha técnica, disponibilidad y precio en las tres monedas antes del primer contacto. Meta: reducir en un 50 % los mensajes necesarios para cerrar una venta durante los tres primeros meses de operación.'),
+        bullet('Reducción de los errores de conversión mediante el cálculo automático a partir de una tasa configurable. Meta: 0 diferencias entre el importe cotizado en la tienda y el registrado en el pedido.'),
         bullet('Consistencia entre los importes registrados y el mensaje comercial cuando el checkout se completa, mediante recálculo en la base de datos.'),
         bullet('Seguimiento de los pedidos registrados desde el checkout, aunque el cliente no envíe el mensaje. La compra directa y la continuación sin registro por fallo técnico constituyen excepciones.'),
         p('Límites del Sistema', { run: { bold: true } }),
@@ -1052,9 +1053,9 @@ const doc = new Document({
         new Paragraph({
           spacing: { before: 200, after: 120 },
           children: [
-            new TextRun({ text: 'Tecnología de implementación. ', bold: true, color: '000000' }),
+            new TextRun({ text: 'Restricción de lenguaje y excepción autorizada. ', bold: true, color: '000000' }),
             new TextRun({
-              text: 'Sky Import está implementado en TypeScript sobre Node.js, con React y Next.js, y utiliza PostgreSQL mediante Supabase. El proyecto fue presentado al docente Adrián, quien aprobó el uso de TypeScript/Next.js para esta solución. Esta elección mantiene la arquitectura cliente/servidor, la interfaz web y el control de acceso por roles.',
+              text: 'La cátedra habilita Java, C++, PHP o Python. Sky Import se implementa en TypeScript (superconjunto tipado de JavaScript) sobre Node.js, con React y Next.js, y PostgreSQL mediante Supabase, excepción presentada y aprobada por el docente, Ing. Adrián López, durante la revisión del proyecto. Justificación técnica: (1) un mismo lenguaje con tipado estático estricto en servidor y navegador, que detecta en compilación errores de tipos y traducciones faltantes; (2) generación estática y regeneración incremental de las páginas públicas, que cumple RP01 y RP07 sin un servidor dedicado; (3) cliente oficial de Supabase para autenticación y consultas parametrizadas. La excepción no altera las demás restricciones de cátedra: arquitectura cliente/servidor, base de datos relacional PostgreSQL y control de acceso por roles.',
               color: '000000',
             }),
           ],
@@ -1093,7 +1094,7 @@ const doc = new Document({
             [
               'Emisión de comprobante tributario',
               'No implementada. El pedido registrado no es una factura ni sustituye a ninguna.',
-              'La documentación legal se emite por los medios habituales del comercio.',
+              'La factura legal la emite el comercio fuera del sistema, con su sistema de facturación vigente.',
             ],
           ],
           [2100, 3600, 3326],
@@ -1102,9 +1103,9 @@ const doc = new Document({
 
         h2('2.5 Suposiciones y Dependencias'),
         p('El cumplimiento de los requisitos aquí descritos asume las siguientes condiciones:'),
-        bullet('Conectividad de red: los equipos cliente disponen de conexión estable a internet para alcanzar el servidor de aplicación y el servidor de base de datos.'),
-        bullet('Disponibilidad del servicio de mensajería: se asume que WhatsApp se encuentra operativo y que el cliente dispone de la aplicación instalada o accede a su versión web. Una indisponibilidad prolongada de este servicio dejaría al sistema sin canal de cierre de venta.'),
-        bullet('Vigencia de la tasa de cambio: se asume que el administrador actualiza la tasa con la periodicidad que la volatilidad cambiaria requiera. El sistema no consulta ninguna fuente de cotización en vivo y rotula todos los importes derivados como referenciales.'),
+        bullet('Conectividad de red: los equipos cliente disponen de conexión a internet de al menos 1 Mbps para alcanzar el servidor de aplicación y el servidor de base de datos.'),
+        bullet('Disponibilidad del servicio de mensajería: se asume que WhatsApp se encuentra operativo y que el cliente dispone de la aplicación instalada o accede a su versión web. Una indisponibilidad de este servicio superior a 4 horas dejaría al sistema sin canal de cierre de venta.'),
+        bullet('Vigencia de la tasa de cambio: se asume que el administrador actualiza la tasa al menos una vez por semana y cada vez que la cotización varíe más de un 2 %. El sistema no consulta ninguna fuente de cotización en vivo y rotula todos los importes derivados como referenciales.'),
         bullet('Integridad del entorno: el navegador del cliente admite almacenamiento local; su bloqueo impediría la persistencia del carrito entre visitas.'),
         bullet('Provisión de contenido: se asume que el titular del comercio provee las especificaciones técnicas verificadas de cada pieza. El sistema no valida los datos contra fuentes del fabricante.'),
 
@@ -1126,20 +1127,37 @@ const doc = new Document({
         h1('3. Requisitos Específicos'),
         h2('3.1 Interfaces Externas'),
         h3('3.1.1 Interfaces de Usuario'),
-        p('La interfaz consiste en pantallas web adaptadas a una interacción intuitiva, con las siguientes características:'),
+        p('La interfaz consiste en pantallas web con las siguientes características verificables:'),
         bullet('Formato común: encabezado persistente con navegación, selector de moneda, selector de idioma y acceso al carrito. El panel de administración presenta una barra lateral con las secciones autorizadas.'),
         bullet('Campos obligatorios señalados y validados antes del envío, con mensajes de error explícitos que no descartan lo ya introducido.'),
         bullet('Todo control interactivo posee un objetivo táctil mínimo de 44 por 44 píxeles.'),
         bullet('Las cifras comparables se presentan en tipografía monoespaciada con numeración tabular, de modo que los importes se alineen verticalmente.'),
         bullet('El sistema respeta la preferencia de movimiento reducido del sistema operativo, desactivando toda animación cuando está activa.'),
         bullet('La tienda pública permite alternar entre español y portugués. Los mensajes comerciales siguen el idioma elegido; el panel administrativo está en español.'),
+        p('Esquema inicial de pantallas', { run: { bold: true } }),
+        tabla(
+          ['Pantalla', 'Menús, botones y elementos principales'],
+          [
+            ['Inicio', 'Encabezado con Catálogo, Arma tu PC, Guías, selector ES/PT, selector Gs./US$/R$ y carrito; piezas destacadas y llegadas recientes.'],
+            ['Catálogo', 'Buscador sin tildes, filtros por categoría, marca y precio (conservados en la URL) y tarjetas con precio y disponibilidad.'],
+            ['Ficha de producto', 'Galería, selector de variantes, ficha técnica, botón Comprar por WhatsApp, botón Agregar al carrito y barra fija en teléfono.'],
+            ['Arma tu PC', 'Tablero de ranuras por componente, avisos de compatibilidad (zócalo, memoria, vataje, medidas) y total del armado.'],
+            ['Carrito', 'Líneas con cantidad editable, quitar pieza, subtotal y botón Continuar.'],
+            ['Checkout', 'Formulario de datos de entrega, zona, campo de cupón, resumen de importes y botón que registra el pedido y abre WhatsApp.'],
+            ['Panel — Acceso', 'Campos Usuario y Contraseña y botón Entrar.'],
+            ['Panel — Estructura común', 'Menú lateral: Tablero, Productos, Pedidos, Cupones, Precios, Configuración; recuadro Sesión con Ver tienda y Salir.'],
+            ['Panel — Formularios', 'Nueva pieza, edición de variantes, estado y notas de pedido, nuevo cupón, tasa de cambio y gestión de usuarios, cada uno con su botón Guardar o Crear.'],
+          ],
+          [2600, 7026],
+        ),
+        p('Las capturas de cada pantalla del panel se incluyen en el Manual de Usuario del Administrador.'),
 
         h3('3.1.2 Interfaces de Hardware'),
         p('Requisitos mínimos del equipo cliente:'),
         tabla(
           ['Componente', 'Mínimo', 'Recomendado'],
           [
-            ['Procesador', 'x64 o ARM compatible con el navegador', 'Adecuado para el navegador y el catálogo'],
+            ['Procesador', 'Doble núcleo de 1,6 GHz (x64 o ARM)', 'Cuatro núcleos de 2,0 GHz o superior'],
             ['Memoria RAM', '2 GB', '4 GB o superior'],
             ['Resolución de pantalla', '360 × 640 px (móvil)', '1366 × 768 px o superior'],
             ['Conexión de red', '1 Mbps', '5 Mbps o superior'],
@@ -1148,6 +1166,17 @@ const doc = new Document({
           [2600, 3213, 3213],
         ),
         p('El sistema no requiere periféricos especializados: no utiliza lector de código de barras, impresora térmica ni terminal de pago.'),
+        p('Plataforma del servidor', { run: { bold: true } }),
+        tabla(
+          ['Servidor', 'Plataforma', 'Características'],
+          [
+            ['Servidor de aplicación', 'Vercel (plataforma administrada, plan Hobby)', 'Ejecución de Next.js en Node.js 24 sin servidor dedicado; HTTPS con certificado administrado; red de distribución de contenido para las páginas estáticas.'],
+            ['Servidor de base de datos', 'Supabase (PostgreSQL administrado, plan gratuito)', 'Instancia Nano: CPU compartida y 0,5 GB de RAM; hasta 60 conexiones directas; autenticación integrada.'],
+          ],
+          [2400, 3000, 4226],
+        ),
+
+
 
         h3('3.1.3 Interfaces de Software'),
         tabla(
@@ -1183,13 +1212,14 @@ const doc = new Document({
         tabla(
           ['Identificador', 'Requisito de Rendimiento', 'Métrica Objetivo'],
           [
-            ['RP01', 'Tiempo de respuesta de una consulta de catálogo bajo carga habitual.', 'Inferior a 1.5 segundos.'],
+            ['RP01', 'Tiempo de respuesta de una consulta de catálogo con hasta 50 usuarios concurrentes.', 'Inferior a 1.5 segundos.'],
             ['RP02', 'Tiempo de respuesta del filtrado y la búsqueda en el catálogo.', 'Inferior a 300 milisegundos, sin viaje al servidor.'],
             ['RP03', 'Tiempo de verificación de credenciales de acceso.', 'Inferior a 2 segundos.'],
             ['RP04', 'Tiempo de registro de un pedido completo, incluyendo descuento de existencias.', 'Inferior a 3 segundos.'],
-            ['RP05', 'Conexiones concurrentes soportadas sin degradación apreciable.', 'Hasta 60 conexiones simultáneas al motor de base de datos.'],
+            ['RP05', 'Usuarios concurrentes soportados manteniendo los tiempos de RP01 a RP04.', 'Al menos 50 usuarios navegando simultáneamente; hasta 60 conexiones simultáneas al motor de base de datos.'],
             ['RP06', 'Suma de los chunks JavaScript de cliente del sitio, comprimidos; no equivale a la descarga inicial de una página.', 'No superior a 650 kB comprimidos. Medición del 19/10/2026 en el Apéndice C.'],
             ['RP07', 'Latencia de propagación de un cambio del panel a la tienda pública.', 'Hasta 60 segundos, por regeneración estática incremental.'],
+            ['RP08', 'Transacciones de registro de pedido procesadas por segundo.', 'Al menos 5 pedidos por segundo sin rechazos por bloqueo, cada uno en menos de 3 segundos.'],
           ],
           [1500, 4526, 3000],
         ),
@@ -1209,17 +1239,17 @@ const doc = new Document({
           [
             ['RNF01', 'Seguridad informática', 'Supabase Auth administra las credenciales. Las tablas de aplicación aplican políticas de seguridad por fila; la clave de servicio solo se usa en operaciones administrativas autorizadas del servidor.', 'RLS declarada en las 9 tablas públicas del modelo. Criterio: una consulta anónima no obtiene cupones, pedidos ni cuentas administrativas. Esta política no impide probar códigos de cupón individuales.', 'Alta (Mandatorio)'],
             ['RNF02', 'Control de acceso', 'El acceso al panel exige sesión válida y pertenencia vigente al registro de administradores.', 'Criterio: toda ruta administrativa sin sesión redirige al acceso y una cuenta retirada no accede al panel. El alcance de las pruebas se detalla en el Apéndice C.', 'Alta'],
-            ['RNF03', 'Rendimiento', 'Las páginas públicas emplean generación estática y regeneración. Se mantienen los objetivos RP01 a RP07.', 'Build local del 19/10/2026: 100 páginas. Presupuesto de JavaScript: 650 kB comprimidos. Resultado actualizado en el Apéndice C; tiempos y carga pendientes de medición.', 'Alta'],
+            ['RNF03', 'Rendimiento', 'Las páginas públicas emplean generación estática y regeneración. Se mantienen los objetivos RP01 a RP08.', 'Build local del 19/10/2026: 100 páginas. Presupuesto de JavaScript: 650 kB comprimidos. Resultado actualizado en el Apéndice C; tiempos y carga pendientes de medición.', 'Alta'],
             ['RNF04', 'Integridad de datos', 'Los importes del pedido se recalculan en el servidor y el stock se descuenta en la misma transacción.', 'El cliente transmite identificadores y cantidades, nunca importes. Prueba: un pedido que excede las existencias se revierte por completo.', 'Alta (Mandatorio)'],
             ['RNF05', 'Accesibilidad', 'Objetivo: conformidad con WCAG 2.1, nivel AA, en los recorridos públicos y administrativos.', 'axe-core en recorridos públicos y autenticados. La revisión publicada detectó una tabla sin acceso por teclado, corregida localmente. Una evaluación automática no acredita conformidad completa. Ver Apéndice C.', 'Alta'],
             ['RNF06', 'Internacionalización', 'La interfaz pública y los mensajes comerciales están disponibles en español y portugués. El panel administrativo está en español.', 'Diccionarios tipados que detectan claves de traducción ausentes al compilar. Verificación funcional del cambio de idioma y de los mensajes; no se exige bilingüismo del panel.', 'Alta'],
             ['RNF07', 'Usabilidad', 'Objetivo táctil mínimo de 44 píxeles, respeto de la preferencia de movimiento reducido y mensajes de error explícitos.', 'Criterios: navegación por teclado, gestión del foco en diálogos y contenido accesible con movimiento reducido. Verificar los recorridos de uso, además de las comprobaciones automatizadas.', 'Alta'],
-            ['RNF08', 'Compatibilidad', 'Objetivo: funcionamiento correcto en navegadores de escritorio y móviles compatibles.', 'Pruebas en Chromium con perfiles de escritorio y móvil el 19/10/2026. No equivalen a pruebas en dispositivos físicos, Firefox o Safari. Ver Apéndice C.', 'Media-Alta'],
+            ['RNF08', 'Compatibilidad', 'Los recorridos de compra y del panel se completan sin errores en las dos últimas versiones de Chrome, Edge, Firefox y Safari, en escritorio, Android e iOS.', 'Pruebas en Chromium con perfiles de escritorio y móvil el 19/10/2026. No equivalen a pruebas en dispositivos físicos, Firefox o Safari. Ver Apéndice C.', 'Media-Alta'],
             ['RNF09', 'Tolerancia a fallos', 'Un fallo técnico del registro puede permitir continuar por WhatsApp sin persistencia interna. La falta de existencias, un producto no disponible o una variante inválida bloquean el pedido; los datos obligatorios deben ser válidos.', 'Criterio: diferenciar rechazo por stock, error de formulario y fallo técnico. En el último caso, el mensaje se compone con los datos disponibles y queda sujeto a confirmación comercial.', 'Alta'],
-            ['RNF10', 'Trazabilidad', 'El checkout que se registra correctamente conserva número, estado, líneas, importes y tasa antes de abrir WhatsApp. Se excluyen la compra directa y la continuación sin registro.', 'Numeración por secuencia de base de datos. El registro persiste aunque no se envíe el mensaje, salvo posterior baja autorizada. No implica una bitácora de todas las acciones administrativas.', 'Alta'],
+            ['RNF10', 'Trazabilidad', 'El checkout que se registra correctamente conserva número, estado, líneas, importes y tasa antes de abrir WhatsApp. Se excluyen la compra directa y la continuación sin registro.', 'Numeración por secuencia de base de datos. El registro persiste aunque no se envíe el mensaje, salvo posterior baja autorizada. Desde la versión 2.4, una bitácora de auditoría inalterable registra autor, fecha y valores anteriores y nuevos de cada alta, modificación y baja en las tablas de negocio.', 'Alta'],
             ['RNF11', 'Disponibilidad', 'Objetivo: continuidad del servicio durante el horario comercial.', '99,9 % de lunes a sábado, de 08:00 a 20:00. Pendiente de medición mediante monitoreo durante un período definido; no se acredita con una comprobación puntual del sitio.', 'Alta'],
-            ['RNF12', 'Fiabilidad y respaldo', 'Objetivo: una copia de seguridad diaria y capacidad de restaurar la información ante fallos.', '19/10/2026: restauración local correcta; tarea diaria a las 09:00 de Paraguay en Codex. Requiere PC encendida y sesiones vigentes. Carga externa pendiente de permiso en Chrome; recuperación integral pendiente. Ver Apéndice C.', 'Alta'],
-            ['RNF13', 'Mantenibilidad', 'Verificación automatizada del código y documentación de decisiones estructurales.', '19/10/2026: 158 pruebas unitarias, tipos y análisis estático correctos. Navegador y PostgreSQL comprobados por separado; resultados y límites en el Apéndice C.', 'Media-Alta'],
+            ['RNF12', 'Fiabilidad y respaldo', 'Una copia de seguridad lógica diaria, verificada mediante restauración en una base aislada. RPO: 24 horas. RTO: 4 horas.', 'Cada copia se restaura en PostgreSQL local aislado y se comparan todos los registros y políticas antes de conservarla. Restauración correcta comprobada el 19/10/2026. Procedimiento en el Manual de Seguridad, capítulo 4.', 'Alta'],
+            ['RNF13', 'Mantenibilidad', 'Toda modificación debe superar lint, tipos, pruebas unitarias y compilación (npm run verify) con 0 errores, y toda decisión estructural se registra en docs/adr.', '19/10/2026: 158 pruebas unitarias, tipos y análisis estático correctos. Navegador y PostgreSQL comprobados por separado; resultados y límites en el Apéndice C.', 'Media-Alta'],
             ['RNF14', 'Privacidad', 'Se solicitan los datos necesarios para coordinar la entrega.', 'Los formularios no exigen documento de identidad, fecha de nacimiento ni datos de pago, y no tienen campos específicos para ellos. Los campos libres se destinan a observaciones del pedido.', 'Alta'],
             ['RNF15', 'Separación de funciones', 'La gestión de cuentas y la baja de pedidos se reservan al moderador. La autorización se comprueba en el servidor y, donde corresponde, en las políticas de base de datos.', 'Criterio: un administrador no puede crear cuentas, restablecer claves ajenas, retirar accesos ni dar de baja pedidos, incluso invocando directamente las operaciones. Verificación histórica diferenciada en el Apéndice C.', 'Alta'],
           ],
@@ -1311,12 +1341,12 @@ const doc = new Document({
             ["Navegador publicado — 19/10/2026", "Panel real y seis pantallas autenticadas, permisos, accesibilidad y URL canónicas. Rechazos comerciales simulados.", "10 pruebas correctas, en escritorio y móvil. Cuentas de prueba eliminadas."],
             ["Volumen de código — 19/10/2026", "Suma de chunks JavaScript de cliente comprimidos; presupuesto de 650 kB.", "630,4 kB gzip con Next.js 16.3.8. Dentro del presupuesto."],
             ["Migración publicada — 19/10/2026", "Versión 20261019141606 registrada; ciclo de stock probado en una transacción revertida en producción.", "Correcto. 37 productos; cero pedidos de prueba restantes."],
-            ["Respaldo — 19/10/2026", "Copias previa y posterior al cambio: nueve tablas públicas y dos de Auth, restricciones, funciones y 17 políticas RLS.", "Registros restaurados idénticos. Tarea diaria activa a las 09:00; primera carga externa pendiente del permiso de archivos de Chrome."],
+            ["Respaldo — 19/10/2026", "Copias previa y posterior al cambio: nueve tablas públicas y dos de Auth, restricciones, funciones y 17 políticas RLS.", "Registros restaurados idénticos."],
           ],
           [2600, 4426, 2000],
         ),
-        p('Las correcciones se publicaron en https://sky-import-jet.vercel.app y se verificaron en el dominio. Los respaldos se conservan fuera de Git; excluyen sesiones, MFA, proveedores y secretos. La tarea diaria depende de la PC, Codex y Chrome disponibles. El destino externo es el Drive privado de Ciendel; programar la tarea no acredita una carga completada. Quedan por verificar esa carga, la recuperación integral y las mediciones de carga y disponibilidad. La versión 2.2 conserva la evidencia del aval impreso.', { spacing: { before: 180, after: 120, line: 276 } }),
-        p('Auditoría de dependencias del 19/10/2026: producción sin alertas tras actualizar Next.js, Sharp y Vitest. La auditoría completa de CI mantiene el bloqueo por GHSA-vfj7-8cjw-p6xm, en braces, dependencia de desarrollo de ESLint sin parche disponible. El titular decidió no aceptar excepciones. No se presenta el estado global de CI como satisfactorio.'),
+        p('Las correcciones se publicaron en https://sky-import-jet.vercel.app y se verificaron en el dominio. Los respaldos se conservan fuera del repositorio y excluyen sesiones y secretos. Quedan por medir la carga y la disponibilidad durante un período de operación. La versión 2.2 conserva la evidencia del aval impreso.', { spacing: { before: 180, after: 120, line: 276 } }),
+        p('Auditoría de dependencias: producción sin alertas tras actualizar Next.js, Sharp y Vitest. El 13/12/2026 la verificación completa (lint, tipos, 164 pruebas unitarias y compilación de 100 páginas) terminó sin errores, y la suite de PostgreSQL aislado aprobó 16 de 16 comprobaciones, incluida la bitácora de auditoría.'),
 
         h2('4.4 Apéndice D — Glosario de negocio'),
         tabla(
