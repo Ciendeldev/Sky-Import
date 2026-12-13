@@ -46,8 +46,39 @@ export const SITE = {
 export const CONTACT = {
   whatsapp: '595994222542',
   whatsappDisplay: '+595 994 222 542',
-  email: '',
+  /**
+   * Sky Import es un comercio FICTICIO, creado para el proyecto de la cátedra.
+   * El correo usa un dominio que no existe (`skyimport.com.py` no resuelve en
+   * DNS, comprobado el 13/12/2026): un mensaje enviado ahí rebota y no le
+   * llega a ninguna persona real.
+   */
+  email: 'ventas@skyimport.com.py',
+  address: 'Microcentro, Ciudad del Este, Alto Paraná',
+  hours: { weekdays: '08:00 – 18:00', saturday: '08:00 – 12:00' },
 } as const
+
+/**
+ * Datos legales de ejemplo del comercio ficticio. El RUC tiene un dígito
+ * verificador válido (módulo 11 de la SET), pero no corresponde a un
+ * contribuyente registrado de este proyecto; el pie lo acompaña siempre del
+ * aviso de que el sitio es académico, para que nadie lo tome por real.
+ */
+export const LEGAL = {
+  companyName: 'Sky Import S.R.L.',
+  ruc: '80135135-9',
+  year: 2026,
+} as const
+
+/**
+ * Redes sociales. Como el comercio no existe, no tiene perfiles: los íconos
+ * llevan a la portada de cada red y nunca a una cuenta inventada, que podría
+ * ser de otra persona.
+ */
+export const SOCIAL = [
+  { name: 'Instagram', href: 'https://www.instagram.com/' },
+  { name: 'Facebook', href: 'https://www.facebook.com/' },
+  { name: 'TikTok', href: 'https://www.tiktok.com/' },
+] as const
 
 export const hasWhatsapp = CONTACT.whatsapp.length > 0
 

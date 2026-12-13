@@ -362,6 +362,15 @@ const es = {
   'footer.legalNote':
     'Los precios están expresados en dólares estadounidenses. Las conversiones a guaraníes y reales son referenciales, a tasa fija, y no constituyen una cotización. La disponibilidad puede cambiar sin aviso.',
   'footer.whatsapp': 'Escribinos',
+  'footer.email': 'Correo',
+  'footer.address': 'Dirección',
+  'footer.hours': 'Horario de atención',
+  'footer.weekdays': 'Lunes a viernes',
+  'footer.saturday': 'Sábados',
+  'footer.sunday': 'Domingos: cerrado',
+  'footer.social': 'Redes sociales',
+  'footer.academic':
+    'Sitio académico de demostración · Taller de Lenguaje 135 · Universidad San Lorenzo (UNISAL). Comercio, RUC y datos de contacto ficticios.',
 
   'notFound.title': 'Esta dirección no existe',
   'notFound.body': 'Puede que la pieza haya cambiado de código o que el enlace esté cortado.',
@@ -699,6 +708,15 @@ const pt: Record<DictKey, string> = {
   'footer.legalNote':
     'Os preços estão expressos em dólares norte-americanos. As conversões para guaranis e reais são referenciais, a taxa fixa, e não constituem cotação. A disponibilidade pode mudar sem aviso.',
   'footer.whatsapp': 'Fale conosco',
+  'footer.email': 'E-mail',
+  'footer.address': 'Endereço',
+  'footer.hours': 'Horário de atendimento',
+  'footer.weekdays': 'Segunda a sexta',
+  'footer.saturday': 'Sábados',
+  'footer.sunday': 'Domingos: fechado',
+  'footer.social': 'Redes sociais',
+  'footer.academic':
+    'Site acadêmico de demonstração · Taller de Lenguaje 135 · Universidad San Lorenzo (UNISAL). Empresa, RUC e dados de contato fictícios.',
 
   'notFound.title': 'Este endereço não existe',
   'notFound.body': 'Talvez a peça tenha mudado de código ou o link esteja cortado.',
