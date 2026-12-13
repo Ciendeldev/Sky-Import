@@ -154,6 +154,36 @@ try {
   await assert.rejects(client.query('select sync_order_stock()'), /permission denied/)
   await client.query('reset role')
   ok('el visitante no puede cancelar, borrar ni invocar el disparador')
+
+  // ── Bitácora de auditoría
+  await client.query("select set_config('request.jwt.claim.sub', $1, false)", [user])
+  const antes = Number((await client.query('select count(*) from audit_log')).rows[0].count)
+  await client.query("update products set price_usd = 150 where slug = 'qa-b'")
+  const cambio = (await client.query("select actor_id, action, old_data->>'price_usd' as antes, new_data->>'price_usd' as despues from audit_log where table_name = 'products' order by id desc limit 1")).rows[0]
+  assert.deepEqual([cambio.actor_id, cambio.action, Number(cambio.antes), Number(cambio.despues)], [user, 'UPDATE', 200, 150])
+  ok('la bitácora registra quién cambió un precio, el valor anterior y el nuevo')
+
+  await client.query("update products set price_usd = 150 where slug = 'qa-b'")
+  assert.equal(Number((await client.query('select count(*) from audit_log')).rows[0].count), antes + 1)
+  ok('un cambio que no altera nada no ensucia la bitácora')
+
+  assert.ok(Number((await client.query("select count(*) from audit_log where table_name = 'orders' and action = 'INSERT'")).rows[0].count) > 0)
+  ok('los pedidos registrados quedan en la bitácora')
+
+  await assert.rejects(client.query('update audit_log set action = action'), /no admite modificaciones/)
+  await assert.rejects(client.query('delete from audit_log'), /no admite modificaciones/)
+  ok('la bitácora es inalterable incluso para el dueño de la base')
+
+  await client.query('set role anon')
+  await client.query("select set_config('request.jwt.claim.sub', '', false)")
+  assert.equal((await client.query('select * from audit_log')).rowCount, 0)
+  await assert.rejects(client.query("insert into audit_log(action, table_name) values ('INSERT', 'falso')"), /row-level security/)
+  await client.query('reset role')
+  await client.query('set role authenticated')
+  await client.query("select set_config('request.jwt.claim.sub', $1, false)", [user])
+  assert.ok((await client.query('select * from audit_log')).rowCount > 0)
+  await client.query('reset role')
+  ok('solo un administrador vigente lee la bitácora y nadie inserta registros a mano')
   console.log(`${checks} comprobaciones de PostgreSQL aprobadas.`)
 } finally {
   await Promise.allSettled(clients.map((client) => client.end()))

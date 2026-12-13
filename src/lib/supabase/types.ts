@@ -278,6 +278,23 @@ export type Database = {
         Update: { username?: string; full_name?: string | null; revoked_at?: string | null }
         Relationships: []
       }
+      /** Bitácora de auditoría: la escribe un disparador, nadie la edita. */
+      audit_log: {
+        Row: {
+          id: number
+          actor_id: string | null
+          actor_role: string
+          action: 'INSERT' | 'UPDATE' | 'DELETE'
+          table_name: string
+          row_id: string | null
+          old_data: Record<string, unknown> | null
+          new_data: Record<string, unknown> | null
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       categories: {
         Row: CategoryRow
         Insert: Partial<CategoryRow> & Pick<CategoryRow, 'slug' | 'name_es' | 'name_pt'>
