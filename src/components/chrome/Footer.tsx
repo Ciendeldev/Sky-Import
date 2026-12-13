@@ -31,7 +31,7 @@ export function Footer() {
       </div>
 
       {/* Abajo deja lugar al botón flotante de WhatsApp: sin ese margen tapaba
-          las últimas palabras del aviso académico al llegar al final. */}
+          el «Todos los derechos reservados» de la derecha al llegar al final. */}
       <div className="u-page relative pt-24 pb-28">
         {/* Tablet: marca arriba y dos columnas. Laptop (1024): marca arriba y tres
             columnas. Desde 1280 px, las cuatro en fila. Con cuatro columnas
@@ -188,11 +188,6 @@ export function Footer() {
           </p>
         </div>
 
-        {/* El comercio es ficticio: el aviso va siempre junto al RUC para que
-            nadie confunda la tienda de la cátedra con un negocio registrado. */}
-        <p className="u-label mt-6 leading-relaxed normal-case tracking-normal text-fg-low">
-          {t('footer.academic')}
-        </p>
       </div>
     </footer>
   )

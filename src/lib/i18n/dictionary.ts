@@ -369,8 +369,6 @@ const es = {
   'footer.saturday': 'Sábados',
   'footer.sunday': 'Domingos: cerrado',
   'footer.social': 'Redes sociales',
-  'footer.academic':
-    'Sitio académico de demostración · Taller de Lenguaje 135 · Universidad San Lorenzo (UNISAL). Comercio, RUC y datos de contacto ficticios.',
 
   'notFound.title': 'Esta dirección no existe',
   'notFound.body': 'Puede que la pieza haya cambiado de código o que el enlace esté cortado.',
@@ -715,8 +713,6 @@ const pt: Record<DictKey, string> = {
   'footer.saturday': 'Sábados',
   'footer.sunday': 'Domingos: fechado',
   'footer.social': 'Redes sociais',
-  'footer.academic':
-    'Site acadêmico de demonstração · Taller de Lenguaje 135 · Universidad San Lorenzo (UNISAL). Empresa, RUC e dados de contato fictícios.',
 
   'notFound.title': 'Este endereço não existe',
   'notFound.body': 'Talvez a peça tenha mudado de código ou o link esteja cortado.',
