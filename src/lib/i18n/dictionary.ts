@@ -357,11 +357,7 @@ const es = {
   // ───────────────────────────────────────────────────────────────────── varios
   'footer.rights': 'Todos los derechos reservados.',
   'footer.explore': 'Tienda',
-  'footer.help': 'Cómo elegir',
   'footer.contact': 'Contacto',
-  'footer.legal': 'Precios y disponibilidad',
-  'footer.legalNote':
-    'Los precios están expresados en dólares estadounidenses. Las conversiones a guaraníes y reales son referenciales, a tasa fija, y no constituyen una cotización. La disponibilidad puede cambiar sin aviso.',
   'footer.whatsapp': 'Escribinos',
   'footer.email': 'Correo',
   'footer.address': 'Dirección',
@@ -370,6 +366,8 @@ const es = {
   'footer.saturday': 'Sábados',
   'footer.sunday': 'Domingos: cerrado',
   'footer.social': 'Redes sociales',
+  'footer.howToGet': 'Cómo llegar',
+  'footer.mapChip': 'Jebai Center · Piso 2',
   // ───────────────────────────────────────────────────────────────── contacto
   'contact.eyebrow': 'Dónde estamos',
   'contact.title': 'Contacto',
@@ -720,11 +718,7 @@ const pt: Record<DictKey, string> = {
 
   'footer.rights': 'Todos os direitos reservados.',
   'footer.explore': 'Loja',
-  'footer.help': 'Como escolher',
   'footer.contact': 'Contato',
-  'footer.legal': 'Preços e disponibilidade',
-  'footer.legalNote':
-    'Os preços estão expressos em dólares norte-americanos. As conversões para guaranis e reais são referenciais, a taxa fixa, e não constituem cotação. A disponibilidade pode mudar sem aviso.',
   'footer.whatsapp': 'Fale conosco',
   'footer.email': 'E-mail',
   'footer.address': 'Endereço',
@@ -733,6 +727,8 @@ const pt: Record<DictKey, string> = {
   'footer.saturday': 'Sábados',
   'footer.sunday': 'Domingos: fechado',
   'footer.social': 'Redes sociais',
+  'footer.howToGet': 'Como chegar',
+  'footer.mapChip': 'Jebai Center · 2º andar',
   'contact.eyebrow': 'Onde estamos',
   'contact.title': 'Contato',
   'contact.lede':

@@ -38,3 +38,21 @@ test('el menú y el pie llevan a contacto en los dos idiomas', async ({ page }) 
   await expect(page).toHaveURL(/\/pt\/contacto$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Contato')
 })
+
+test('el pie lleva redes con íconos, mini mapa y la línea legal centrada', async ({ page }) => {
+  await page.goto('/es')
+  const pie = page.locator('footer')
+
+  for (const red of ['Instagram', 'Facebook', 'TikTok']) {
+    await expect(pie.getByText(`${red}:`)).toBeAttached()
+  }
+  await expect(pie.getByText('@skyimport')).toHaveCount(3)
+
+  const mapa = pie.getByRole('link', { name: /^Abrir mapa completo del Jebai Center/ })
+  await expect(mapa).toHaveAttribute('href', /^https:\/\/www\.openstreetmap\.org\/\?mlat=/)
+  await expect(pie.getByText('Jebai Center · Piso 2')).toBeVisible()
+
+  const legal = pie.getByText(/^© 2026 Sky Import S\.R\.L\. · RUC 80135135-9 · Todos los derechos reservados\.$/)
+  await expect(legal).toHaveCSS('text-align', 'center')
+  await expect(pie).not.toContainText('Precios y disponibilidad')
+})

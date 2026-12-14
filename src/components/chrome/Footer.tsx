@@ -1,20 +1,23 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { BrandMark, Wordmark } from '@/components/brand/Wordmark'
 import { Trace } from '@/components/motif/Trace'
 import { Marquee, Reveal } from '@/components/motion/Motion'
-import { CATEGORY_META, CATEGORY_ORDER } from '@/lib/catalog/categories'
-import { GUIDES } from '@/content/guides'
 import { useI18n } from '@/lib/i18n/context'
 import { useCatalog } from '@/lib/catalog/context'
-import { CONTACT, LEGAL, SITE, SOCIAL, hasWhatsapp, whatsappLink } from '@/config/site'
+import { CONTACT, LEGAL, SITE, SOCIAL, hasWhatsapp, mapaCompleto, whatsappLink } from '@/config/site'
 
 /**
  * El trazado sale del sello hacia los bordes: es el cuarto y último lugar donde
  * aparece el motivo de la casa. Encima, una cinta con las marcas del catálogo
  * que se detiene al acercar el puntero — un rótulo en movimiento, no un
  * carrusel: no hay nada que perderse si pasa de largo.
+ *
+ * Debajo, cuatro bloques: la marca con sus redes, la tienda, el contacto y un
+ * mini mapa radar del Jebai Center, el mismo de la página de Contacto. La
+ * línea final, centrada, lleva solo el © y el RUC.
  */
 export function Footer() {
   const { t, l, locale, path } = useI18n()
@@ -31,29 +34,44 @@ export function Footer() {
       </div>
 
       {/* Abajo deja lugar al botón flotante de WhatsApp: sin ese margen tapaba
-          el «Todos los derechos reservados» de la derecha al llegar al final. */}
+          la línea final al llegar al final de la página. */}
       <div className="u-page relative pt-24 pb-28">
-        {/* Tablet: marca arriba y dos columnas. Laptop (1024): marca arriba y tres
-            columnas. Desde 1280 px, las cuatro en fila. Con cuatro columnas
-            desde 768 px la de guías quedaba en dos palabras por renglón y el
-            teléfono se partía en dos. */}
-        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-12">
-          <Reveal className="md:col-span-2 lg:col-span-3 xl:col-span-4">
+        {/* Tablet: dos columnas (marca y tienda, contacto y mapa). Desde 1024 px,
+            las cuatro en fila; el mapa se lleva la columna más ancha porque
+            más chico ya no se leen las calles. */}
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-8">
+          <Reveal className="lg:col-span-3">
             <div className="flex items-center gap-2.5 text-fg">
               <BrandMark size={26} className="text-accent" animate="hover" />
               <Wordmark className="text-sm" />
               <span className="sr-only">{SITE.name}</span>
             </div>
-            <p className="u-measure mt-5 text-[0.9375rem] leading-relaxed text-fg-mid">
+            <p className="mt-5 text-[0.9375rem] leading-relaxed text-fg-mid">
               {l({
                 es: 'Importación de componentes para montar, mejorar y personalizar computadoras. Publicamos la ficha técnica antes que la promesa comercial.',
                 pt: 'Importação de componentes para montar, melhorar e personalizar computadores. Publicamos a ficha técnica antes da promessa comercial.',
               })}
             </p>
             <p className="u-label mt-6">{t('brand.place')}</p>
+
+            <h2 className="u-label mt-8 mb-3 text-fg">{t('footer.social')}</h2>
+            <ul className="space-y-2 text-[0.8125rem]">
+              {SOCIAL.map((red) => (
+                <li key={red.name} className="flex items-center gap-3">
+                  <span
+                    className="grid size-9 shrink-0 place-items-center rounded-part border border-rule text-fg-mid"
+                    aria-hidden="true"
+                  >
+                    <IconoRed nombre={red.name} />
+                  </span>
+                  <span className="sr-only">{red.name}: </span>
+                  <span className="font-mono text-fg">{red.handle}</span>
+                </li>
+              ))}
+            </ul>
           </Reveal>
 
-          <Reveal as="nav" delayIndex={1} className="xl:col-span-2" aria-labelledby="pie-tienda">
+          <Reveal as="nav" delayIndex={1} className="lg:col-span-2" aria-labelledby="pie-tienda">
             <h2 id="pie-tienda" className="u-label mb-4 text-fg">
               {t('footer.explore')}
             </h2>
@@ -75,45 +93,9 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-
-            <h2 className="u-label mt-8 mb-4 text-fg">{t('catalog.category')}</h2>
-            <ul>
-              {CATEGORY_ORDER.slice(0, 5).map((slug) => (
-                <li key={slug}>
-                  <Link
-                    href={`${path('/catalogo')}?categoria=${slug}`}
-                    prefetch={false}
-                    className="u-link u-tap text-[0.8125rem] text-fg-low hover:text-fg"
-                  >
-                    {CATEGORY_META[slug].name[locale]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </Reveal>
 
-          <Reveal as="nav" delayIndex={2} className="xl:col-span-3" aria-labelledby="pie-guias">
-            <h2 id="pie-guias" className="u-label mb-4 text-fg">
-              {t('footer.help')}
-            </h2>
-            {/* Aquí sí hace falta separación: varios títulos ocupan dos líneas y
-                sin ella se tocan. Las otras listas son de una línea y el alto de
-                44 px ya les da el ritmo. */}
-            <ul className="space-y-2">
-              {GUIDES.map((guide) => (
-                <li key={guide.slug}>
-                  <Link
-                    href={path(`/guias/${guide.slug}`)}
-                    className="u-link u-tap text-[0.8125rem] text-fg-mid hover:text-fg"
-                  >
-                    {guide.title[locale]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-
-          <Reveal delayIndex={3} className="xl:col-span-3">
+          <Reveal delayIndex={2} className="lg:col-span-3">
             <h2 className="u-label mb-4 text-fg">{t('footer.contact')}</h2>
             <dl className="space-y-4 text-[0.8125rem]">
               {hasWhatsapp ? (
@@ -142,47 +124,69 @@ export function Footer() {
               <div>
                 <dt className="u-label normal-case tracking-normal">{t('footer.hours')}</dt>
                 <dd className="mt-1 leading-relaxed text-fg-mid">
-                  {t('footer.weekdays')}: <span className="font-mono tabular-nums">{CONTACT.hours.weekdays}</span>
+                  {t('footer.weekdays')}: <span className="font-mono whitespace-nowrap tabular-nums">{CONTACT.hours.weekdays}</span>
                   <br />
-                  {t('footer.saturday')}: <span className="font-mono tabular-nums">{CONTACT.hours.saturday}</span>
+                  {t('footer.saturday')}: <span className="font-mono whitespace-nowrap tabular-nums">{CONTACT.hours.saturday}</span>
                   <br />
                   {t('footer.sunday')}
                 </dd>
               </div>
             </dl>
+          </Reveal>
 
-            <h2 className="u-label mt-8 mb-3 text-fg">{t('footer.social')}</h2>
-            <ul className="space-y-2 text-[0.8125rem]">
-              {SOCIAL.map((red) => (
-                <li key={red.name} className="flex items-center gap-3">
-                  <span
-                    className="grid size-9 shrink-0 place-items-center rounded-part border border-rule text-fg-mid"
-                    aria-hidden="true"
-                  >
-                    <IconoRed nombre={red.name} />
+          <Reveal delayIndex={3} className="lg:col-span-4">
+            <h2 className="u-label mb-4 text-fg">{t('footer.howToGet')}</h2>
+            {/* Foto fija del mapa (ver scripts/generar-mapa-pie.mjs): el pie sale
+                en todas las páginas y un iframe pediría teselas en cada visita.
+                El centro de la foto es el Jebai Center; la zona y el rombo se
+                dibujan encima, igual que en Contacto. */}
+            <a
+              href={mapaCompleto()}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('contact.openMapLabel')}
+              className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            >
+              <span className="relative block aspect-[8/5] overflow-hidden rounded-part border border-rule transition-colors group-hover:border-accent">
+                <Image
+                  src="/images/mapa-jebai-radar.jpg"
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 34vw, (min-width: 768px) 45vw, 92vw"
+                  className="object-cover transition-transform duration-500 ease-rail group-hover:scale-[1.04]"
+                />
+                <span className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  <span className="absolute inset-0 shadow-[inset_0_0_50px_10px_rgba(4,7,10,0.75)]" />
+                  <span className="absolute top-2 left-2 size-3.5 border-t-2 border-l-2 border-accent" />
+                  <span className="absolute top-2 right-2 size-3.5 border-t-2 border-r-2 border-accent" />
+                  <span className="absolute bottom-2 left-2 size-3.5 border-b-2 border-l-2 border-accent" />
+                  <span className="absolute right-2 bottom-2 size-3.5 border-r-2 border-b-2 border-accent" />
+                  <span className="absolute top-1/2 left-1/2 aspect-square w-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-dashed border-accent bg-accent/15" />
+                  <span className="absolute top-1/2 left-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-surface bg-accent shadow-[0_0_8px_var(--color-accent)]" />
+                  <span className="absolute top-3 left-1/2 -translate-x-1/2 rounded-part border border-accent bg-surface/90 px-2 py-0.5 font-mono text-[0.625rem] font-semibold tracking-[0.12em] whitespace-nowrap text-fg uppercase">
+                    {t('footer.mapChip')}
                   </span>
-                  <span className="sr-only">{red.name}: </span>
-                  <span className="font-mono text-fg">{red.handle}</span>
-                </li>
-              ))}
-            </ul>
+                </span>
+              </span>
+              <span className="u-link mt-2 inline-block text-[0.8125rem] text-fg-mid group-hover:text-fg">
+                {t('contact.openMap')} ↗
+              </span>
+            </a>
+            <p className="mt-1 text-[0.75rem] text-fg-low">{t('contact.attribution')}</p>
           </Reveal>
         </div>
 
         <div className="u-rule mt-14" />
 
-        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <p className="u-measure-wide u-label leading-relaxed normal-case tracking-normal">
-            <span className="font-medium uppercase tracking-[0.14em]">{t('footer.legal')} — </span>
-            {t('footer.legalNote')}
-          </p>
-          <p className="u-label md:shrink-0 md:text-right">
-            © {LEGAL.year} {LEGAL.companyName} · RUC {LEGAL.ruc}
-            <br />
-            {t('footer.rights')}
-          </p>
-        </div>
-
+        <p className="u-label mt-6 text-center leading-relaxed text-balance">
+          {/* Cada pieza va entera: en teléfono la línea se parte en los puntos y
+              no en el guion del RUC. */}
+          <span className="whitespace-nowrap">
+            © {LEGAL.year} {LEGAL.companyName}
+          </span>{' '}
+          · <span className="whitespace-nowrap">RUC {LEGAL.ruc}</span> ·{' '}
+          <span className="whitespace-nowrap">{t('footer.rights')}</span>
+        </p>
       </div>
     </footer>
   )
