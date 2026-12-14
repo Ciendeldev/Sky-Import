@@ -73,7 +73,7 @@ const bullet = (text) =>
   new Paragraph({ text, numbering: { reference: 'vinetas', level: 0 }, spacing: { after: 80 } })
 
 /** Celda de tabla. */
-function cell(text, { w, bold = false, fill, align, size = 20 } = {}) {
+function cell(text, { w, bold = false, fill, align, size = 20, keepNext = false } = {}) {
   const lineas = Array.isArray(text) ? text : [text]
   return new TableCell({
     width: { size: w, type: WidthType.DXA },
@@ -85,6 +85,7 @@ function cell(text, { w, bold = false, fill, align, size = 20 } = {}) {
       (l) =>
         new Paragraph({
           alignment: align,
+          keepNext,
           spacing: { after: 40, line: 260 },
           children: [new TextRun({ text: String(l).replace(/Figura (\d+[ab]?)/g, 'Figura\u00a0$1'), bold, size, color: '000000' })],
         }),
@@ -121,14 +122,24 @@ function tabla(encabezados, filas, anchos) {
 function requisito(rf) {
   const etiqueta = 2500
   const valor = W - etiqueta
-  const fila = (k, v) =>
-    new TableRow({ cantSplit: true, children: [cell(k, { w: etiqueta, bold: true, fill: GRIS }), cell(v, { w: valor })] })
+  // Los requisitos ya no empiezan en hoja nueva: el documento se imprime y así
+  // ahorra unas quince hojas. Las primeras filas quedan unidas a la siguiente
+  // para que una tabla nunca arranque con una fila suelta al pie de una hoja;
+  // unirlas todas mandaba cada figura a la hoja siguiente y dejaba huecos.
+  const fila = (k, v, unida = false) =>
+    new TableRow({
+      cantSplit: true,
+      children: [
+        cell(k, { w: etiqueta, bold: true, fill: GRIS, keepNext: unida }),
+        cell(v, { w: valor, keepNext: unida }),
+      ],
+    })
 
   return [
     new Paragraph({
       text: `${rf.id}: ${rf.nombre}`,
       heading: HeadingLevel.HEADING_3,
-      pageBreakBefore: true,
+      pageBreakBefore: false,
       keepNext: true,
       spacing: { before: 260, after: 120 },
     }),
@@ -136,9 +147,9 @@ function requisito(rf) {
       columnWidths: [etiqueta, valor],
       width: { size: W, type: WidthType.DXA },
       rows: [
-        fila('Identificador del Requisito', rf.id),
-        fila('Nombre del Requisito', rf.nombre),
-        fila('Sintaxis Formal (ISO 29148)', rf.sintaxis),
+        fila('Identificador del Requisito', rf.id, true),
+        fila('Nombre del Requisito', rf.nombre, true),
+        fila('Sintaxis Formal (ISO 29148)', rf.sintaxis, true),
         fila('Descripción del Requisito', rf.descripcion),
         fila('Condiciones de Entrada (Precondiciones)', rf.pre),
         fila('Condiciones de Salida y Efectos sobre los Datos', rf.post),
@@ -150,12 +161,12 @@ function requisito(rf) {
     ...(rf.ficha
       ? figura(
           `rf-${rf.id.toLowerCase()}.png`,
-          640,
+          470,
           `Figura ${rf.ficha.numero} — ${rf.id}. Vistas de la función: quién la usa, cómo responde el sistema${rf.ficha.componentes ? ' y de qué componentes se sirve' : ''}.`,
-          true,
+          false,
         )
       : []),
-    new Paragraph({ text: '', spacing: { after: 120 } }),
+    new Paragraph({ text: '', spacing: { after: 60 } }),
   ]
 }
 
