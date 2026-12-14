@@ -6,7 +6,7 @@
  */
 
 import { SITE, whatsappLink } from '@/config/site'
-import { convert } from '@/lib/money'
+import { convert, formatPercent } from '@/lib/money'
 import type { Rates } from '@/lib/catalog/live'
 import type { Locale } from '@/lib/i18n/locales'
 
@@ -106,6 +106,8 @@ export interface OrderMessageInput {
   /** Descuento en USD. Si es 0 no se imprime; el código del cupón es opcional. */
   discountUsd?: number
   couponCode?: string
+  /** Porcentaje del cupón, si es por porcentaje. Un monto fijo no lo lleva: el importe ya lo dice. */
+  couponPercent?: number
   /** Nombre de la zona tal como se le mostró al cliente. */
   zoneName: string
   totalUsd: number
@@ -126,7 +128,7 @@ export interface OrderMessageInput {
 }
 
 export function orderMessage(input: OrderMessageInput): string {
-  const { customer, locale = 'es', discountUsd = 0, couponCode, rates } = input
+  const { customer, locale = 'es', discountUsd = 0, couponCode, couponPercent, rates } = input
   const pt = locale === 'pt'
   const heading = input.orderNumber ? `*Pedido ${input.orderNumber}*` : `*${pt ? 'Meu pedido' : 'Mi pedido'}*`
   const out = [
@@ -141,7 +143,11 @@ export function orderMessage(input: OrderMessageInput): string {
   if (discountUsd > 0) {
     out.push(`Subtotal: Gs. ${pyg(input.subtotalUsd, rates)}`)
     const label = couponCode?.trim()
-      ? `${pt ? 'Cupom' : 'Cupón'} (${couponCode.trim().toUpperCase()})`
+      ? `${pt ? 'Cupom' : 'Cupón'} (${couponCode.trim().toUpperCase()}${
+          couponPercent && couponPercent > 0
+            ? ` · ${formatPercent(couponPercent, locale)} ${pt ? 'de desconto' : 'de descuento'}`
+            : ''
+        })`
       : pt ? 'Desconto' : 'Descuento'
     out.push(`${label}: −Gs. ${pyg(discountUsd, rates)}`)
   }

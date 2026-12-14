@@ -76,6 +76,8 @@ test('un cupón válido descuenta del total', async ({ page, context }) => {
   const apartadoCupon = page.getByRole('region', { name: 'Cupón de descuento' })
   await expect(apartadoCupon).toContainText('Cupón aplicado')
   await expect(apartadoCupon).toContainText(CUPON)
+  // Un monto fijo no lleva porcentaje: el importe ya lo dice todo.
+  await expect(apartadoCupon).not.toContainText('%')
 
   await expect(resumen).toContainText(CUPON)
   await expect(resumen).toContainText(usd(precio! - descuento))
@@ -113,6 +115,64 @@ test('un cupón válido descuenta del total', async ({ page, context }) => {
 
   const mensaje = decodeURIComponent(new URL(destino).searchParams.get('text') ?? '')
   expect(mensaje).toContain(`Cupón (${CUPON})`)
+})
+
+test('un cupón por porcentaje dice cuánto descuenta, en pantalla y en WhatsApp', async ({ page, context }) => {
+  test.skip(!CON_BASE, 'Sin claves de Supabase la tienda no consulta cupones: ver el último caso.')
+
+  await prepararCarrito(page)
+  const resumen = page.locator('aside')
+  await expect(resumen).toContainText('US$ ')
+  const [precio] = await dolaresDelResumen(page)
+  const descuento = Math.round(precio! * 0.15 * 100) / 100
+
+  await context.route('**/rest/v1/rpc/validate_coupon', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, code: CUPON, kind: 'percent', value: 15, discount_usd: descuento }),
+    }),
+  )
+  await page.getByLabel('Código del cupón').fill(CUPON)
+  await page.getByRole('button', { name: 'Aplicar' }).click()
+
+  // El espacio entre el número y el signo es duro: «15» y «%» no se separan de renglón.
+  const apartadoCupon = page.getByRole('region', { name: 'Cupón de descuento' })
+  await expect(apartadoCupon).toContainText('Cupón aplicado · 15 % de descuento · −')
+  await expect(resumen).toContainText(`${CUPON} · −15 %`)
+
+  await context.route('https://api.whatsapp.com/send**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }),
+  )
+  await context.route('**/rest/v1/rpc/place_order', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, order_number: 'SI-PRUEBA', fx_pyg: 7400 }),
+    }),
+  )
+  await page.getByLabel('Nombre', { exact: true }).fill('Ana')
+  await page.getByLabel('Apellido').fill('Giménez')
+  await page.getByLabel('Teléfono de contacto').fill('+595 981 111 222')
+
+  const enTelefono = Boolean(test.info().project.use.isMobile)
+  const nueva = enTelefono ? null : context.waitForEvent('page')
+  await page.getByTestId('enviar-pedido').click()
+  let destino: string
+  if (nueva) {
+    const pestaña = await nueva
+    await pestaña.waitForURL(/api\.whatsapp\.com/, { timeout: 10_000 })
+    destino = pestaña.url()
+    await pestaña.close()
+  } else {
+    await page.waitForURL(/api\.whatsapp\.com/, { timeout: 10_000 })
+    destino = page.url()
+  }
+  // `searchParams` ya decodifica. Una segunda pasada rompería con el «%» del
+  // texto, que en el enlace viaja como %25: justo lo que esta prueba comprueba.
+  const mensaje = new URL(destino).searchParams.get('text') ?? ''
+  expect(destino).toContain('%25')
+  expect(mensaje).toContain(`Cupón (${CUPON} · 15 % de descuento): −Gs. `)
 })
 
 test('un cupón inexistente lo dice y no toca el total', async ({ page, context }) => {

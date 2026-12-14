@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { orderMessage, productMessage, productUrl, pyg, waPhone, whatsappUrl } from '@/lib/whatsapp'
 import { CONTACT, SITE, whatsappLink } from '@/config/site'
 import { DICTIONARY } from '@/lib/i18n/dictionary'
+import { formatPercent } from '@/lib/money'
 
 // Tasas fijas de prueba: los importes esperados se calculan con ellas.
 const rates = { PYG: 7400, BRL: 5.4 }
@@ -44,6 +45,19 @@ describe('importes y datos del pedido', () => {
     const message = orderMessage({ ...order, couponCode: 'sky10', discountUsd: 249.8, totalUsd: 2248.2 })
     expect(message).toContain('Cupón (SKY10): −Gs. 1.849.000')
     expect(message).toContain('*Total: Gs. 16.637.000*')
+  })
+  it('dice cuánto descuenta un cupón por porcentaje, en cada idioma', () => {
+    const descuento = { ...order, couponCode: 'sky2026', couponPercent: 15, discountUsd: 374.7, totalUsd: 2123.3 }
+    expect(orderMessage(descuento)).toContain('Cupón (SKY2026 · 15 % de descuento): −Gs. 2.773.000')
+    expect(orderMessage({ ...descuento, locale: 'pt' })).toContain('Cupom (SKY2026 · 15% de desconto): −Gs. 2.773.000')
+    // Un monto fijo no lleva porcentaje: el importe ya lo dice.
+    expect(orderMessage({ ...descuento, couponPercent: undefined })).toContain('Cupón (SKY2026): −Gs.')
+  })
+  it('escribe el porcentaje como cada idioma, con decimales si los hay', () => {
+    expect(formatPercent(15, 'es')).toBe('15 %')
+    expect(formatPercent(12.5, 'es')).toBe('12,5 %')
+    expect(formatPercent(15, 'pt')).toBe('15%')
+    expect(formatPercent(33.333, 'pt')).toBe('33,33%')
   })
   it('convierte con la tasa que recibe, no con una fija del archivo', () => {
     // Si el panel sube la tasa, el mensaje la usa: es la que grabó el pedido.

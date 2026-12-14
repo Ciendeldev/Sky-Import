@@ -17,6 +17,7 @@
  */
 
 import type { Rates } from '@/lib/catalog/live'
+import type { Locale } from '@/lib/i18n/locales'
 
 export const CURRENCIES = ['USD', 'PYG', 'BRL'] as const
 export type Currency = (typeof CURRENCIES)[number]
@@ -85,6 +86,18 @@ export function allCurrencies(
   rates: Rates,
 ): Array<{ currency: Currency; text: string }> {
   return CURRENCIES.map((currency) => ({ currency, text: formatMoney(usd, currency, rates) }))
+}
+
+/**
+ * Un porcentaje como lo escribe cada idioma: «15 %» en español —con espacio
+ * duro, para que el signo no quede solo en el renglón siguiente— y «15%» en
+ * portugués. Admite decimales («12,5 %») porque el panel los acepta.
+ */
+export function formatPercent(value: number, locale: Locale): string {
+  // A mano, como el resto de este archivo: Intl puede escribir distinto en el
+  // servidor y en el navegador. Hasta dos decimales, con coma en los dos idiomas.
+  const n = String(Math.round(value * 100) / 100).replace('.', ',')
+  return locale === 'pt' ? `${n}%` : `${n}\u00a0%`
 }
 
 /** Descuento porcentual entero derivado de los datos, nunca declarado a mano. */

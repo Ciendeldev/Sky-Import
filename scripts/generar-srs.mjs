@@ -845,7 +845,7 @@ const doc = new Document({
             ['14/09/2026', '2.1', 'Cielo Medina', 'Catálogo con precios y existencias desde la base de datos; mensajes con los importes persistidos del pedido (RF11, RF12 y RF14).'],
             ['12/10/2026', '2.2', 'Cielo Medina', 'Versión impresa para aval del proyecto. Se conserva como antecedente.'],
             ['19/10/2026', '2.3', 'Cielo Medina', 'Revisión posterior al aval: redacción, integridad de pedidos, stock de variantes, accesibilidad del panel y contraste entre entorno local y publicado.'],
-            ['14/12/2026', '2.4', 'Cielo Medina', 'Ajuste previo a la defensa: página de Contacto con mapa y borrado definitivo de cuentas por el moderador (RF18).'],
+            ['14/12/2026', '2.4', 'Cielo Medina', 'Ajuste previo a la defensa: página de Contacto con mapa y borrado definitivo de cuentas por el moderador (RF18) y porcentaje del cupón visible en el checkout y en el mensaje de WhatsApp.'],
             ['13/12/2026', '2.4', 'Cielo Medina', 'Revisión contra la rúbrica del Hito 1: términos ambiguos sustituidos por criterios medibles, metas de negocio cuantificadas, restricción de lenguaje con su excepción justificada, esquema de pantallas, hardware de cliente y servidor, rendimiento en usuarios concurrentes y transacciones por segundo, RPO/RTO y bitácora de auditoría.'],
           ],
           [1300, 1100, 2200, 4426],
@@ -1340,7 +1340,7 @@ const doc = new Document({
         p('Codificación y presentación', { run: { bold: true } }),
         p('Los mensajes utilizan texto Unicode, marcado de énfasis y emojis, transmitidos mediante api.whatsapp.com/send. No existe una restricción al Plano Multilingüe Básico. Las pruebas verifican la composición del texto y su codificación; la apariencia final depende del dispositivo y del cliente de WhatsApp receptor.'),
         p('Formato 2 — Pedido completo desde el checkout', { run: { bold: true } }),
-        p('Incluye encabezado y, si hubo registro, número de pedido; una línea por pieza sin numeración ordinal, código, cantidad y subtotal; descuento cuando corresponde; zona de entrega, total de piezas y datos del cliente. El envío se acuerda en la conversación. Las líneas que no aplican se omiten. Si el registro tuvo éxito, se utilizan sus importes persistidos; ante continuación por fallo técnico se emplean los datos disponibles, sin atribuirles un número de pedido inexistente.'),
+        p('Incluye encabezado y, si hubo registro, número de pedido; una línea por pieza sin numeración ordinal, código, cantidad y subtotal; descuento cuando corresponde, con el código del cupón y, si es porcentual, el porcentaje aplicado (por ejemplo, «Cupón (SKY2026 · 15 % de descuento)»), que también se muestra en el checkout; zona de entrega, total de piezas y datos del cliente. El envío se acuerda en la conversación. Las líneas que no aplican se omiten. Si el registro tuvo éxito, se utilizan sus importes persistidos; ante continuación por fallo técnico se emplean los datos disponibles, sin atribuirles un número de pedido inexistente.'),
 
         h2('4.3 Apéndice C — Resultados de verificación'),
         p('La revisión 2.3 corresponde al 19/10/2026 e incluye la publicación posterior al aval impreso. Se distinguen respuestas simuladas del checkout, acceso real a Supabase con cuentas temporales, PostgreSQL local aislado y una prueba transaccional revertida en producción. Después del despliegue se verificaron nuevamente panel, permisos, accesibilidad, disponibilidad y URL canónicas.'),

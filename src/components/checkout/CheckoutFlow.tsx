@@ -10,6 +10,7 @@ import { useI18n } from '@/lib/i18n/context'
 import { useCatalog } from '@/lib/catalog/context'
 import { hasWhatsapp } from '@/config/site'
 import { orderMessage, whatsappUrl } from '@/lib/whatsapp'
+import { formatPercent } from '@/lib/money'
 import {
   FALLBACK_ZONES,
   checkCoupon,
@@ -18,6 +19,7 @@ import {
   type Zone,
 } from '@/lib/checkout'
 import type { DictKey } from '@/lib/i18n/dictionary'
+import type { CouponKind } from '@/lib/supabase/types'
 
 /**
  * FINALIZAR COMPRA
@@ -57,7 +59,7 @@ export function CheckoutFlow() {
   const [notes, setNotes] = useState('')
 
   const [couponInput, setCouponInput] = useState('')
-  const [coupon, setCoupon] = useState<{ code: string; discountUsd: number } | null>(null)
+  const [coupon, setCoupon] = useState<{ code: string; discountUsd: number; kind: CouponKind; value: number } | null>(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   const [checkingCoupon, setCheckingCoupon] = useState(false)
 
@@ -82,6 +84,9 @@ export function CheckoutFlow() {
   const zone = useMemo(() => zones.find((z) => z.slug === zoneSlug) ?? null, [zones, zoneSlug])
 
   const discountUsd = coupon ? Math.min(coupon.discountUsd, subtotalUsd) : 0
+  // «15 %» si el cupón es por porcentaje. Un monto fijo no lo lleva: el importe ya lo dice.
+  const couponPercent = coupon?.kind === 'percent' && coupon.value > 0 ? coupon.value : undefined
+  const couponPercentText = couponPercent ? formatPercent(couponPercent, locale) : null
   const netUsd = subtotalUsd - discountUsd
   // El envío no entra en la cuenta: no tiene importe hasta que se acuerda por
   // WhatsApp. El total que se muestra es el de las piezas, y así se rotula.
@@ -113,7 +118,7 @@ export function CheckoutFlow() {
     const res = await checkCoupon(couponInput, subtotalUsd)
     setCheckingCoupon(false)
     if (res.ok) {
-      setCoupon({ code: res.code, discountUsd: res.discountUsd })
+      setCoupon({ code: res.code, discountUsd: res.discountUsd, kind: res.kind, value: res.value })
       setCouponInput('')
     } else {
       setCoupon(null)
@@ -220,6 +225,7 @@ export function CheckoutFlow() {
       subtotalUsd: placed?.subtotalUsd ?? subtotalUsd,
       discountUsd: placed?.discountUsd ?? discountUsd,
       couponCode: coupon?.code,
+      couponPercent,
       zoneName: zone ? zone.name[locale] : '',
       totalUsd: placed?.totalUsd ?? totalUsd,
       rates: placed ? { ...catalog.fx, PYG: placed.fxPyg } : catalog.fx,
@@ -283,10 +289,13 @@ export function CheckoutFlow() {
 
         {discountUsd > 0 ? (
           <div className="u-spec">
-            <dt className="text-accent">
+            {/* En teléfono el rótulo baja de renglón y el importe queda entero: al
+                revés, «−₲ 909.000» se partía en tres y se salía de la tarjeta. */}
+            <dt className="text-accent min-w-0 flex-1 leading-relaxed">
               {t('checkout.couponApplied')} · {coupon?.code}
+              {couponPercentText ? <> · −{couponPercentText}</> : null}
             </dt>
-            <dd className="text-accent">
+            <dd className="text-accent shrink-0 whitespace-nowrap">
               −<Price usd={discountUsd} />
             </dd>
           </div>
@@ -304,8 +313,8 @@ export function CheckoutFlow() {
         </div>
 
         <div className="u-spec border-b-0">
-          <dt className="text-fg">{t('checkout.totalWithoutShipping')}</dt>
-          <dd className="text-base font-medium">
+          <dt className="text-fg min-w-0 flex-1 leading-relaxed">{t('checkout.totalWithoutShipping')}</dt>
+          <dd className="text-base font-medium shrink-0 whitespace-nowrap">
             <Price usd={totalUsd} />
           </dd>
         </div>
@@ -474,7 +483,9 @@ export function CheckoutFlow() {
             <p className="mt-4 flex flex-wrap items-center gap-3 text-[0.9375rem]">
               <span className="u-tag text-accent">{coupon.code}</span>
               <span className="text-fg-mid">
-                {t('checkout.couponApplied')} · −<Price usd={discountUsd} />
+                {t('checkout.couponApplied')}
+                {couponPercentText ? <> · {t('checkout.couponPercentOff', { pct: couponPercentText })}</> : null} · −
+                <Price usd={discountUsd} />
               </span>
               <button
                 type="button"

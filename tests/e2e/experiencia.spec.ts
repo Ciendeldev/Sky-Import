@@ -48,6 +48,12 @@ test.describe('intro de marca', () => {
 
   test('se puede omitir con Escape', async ({ page }) => {
     await page.goto('/es')
+    // La tecla se escucha desde que la intro hidrata, que es cuando marca
+    // `data-intro-running`. Apretarla antes la pierde: con la máquina cargada
+    // —la suite completa— eso fallaba sin que la tienda tuviera nada roto.
+    await page.waitForFunction(
+      () => document.documentElement.hasAttribute('data-intro-running') || !document.querySelector('.intro'),
+    )
     await page.keyboard.press('Escape')
     await expect(page.locator('.intro')).toHaveCount(0, { timeout: 2000 })
   })

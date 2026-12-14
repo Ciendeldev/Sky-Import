@@ -16,6 +16,7 @@
 import { hasSupabaseBrowser, supabaseBrowser } from '@/lib/supabase/client'
 import type { Locale } from '@/lib/i18n/locales'
 import type {
+  CouponKind,
   PlaceOrderResult,
   ShippingZoneRow,
   ValidateCouponResult,
@@ -119,7 +120,7 @@ export function zoneName(zone: Zone | null, locale: Locale): string {
 // ─────────────────────────────────────────────────────────────────── cupones
 
 export type CouponCheck =
-  | { ok: true; code: string; discountUsd: number }
+  | { ok: true; code: string; discountUsd: number; kind: CouponKind; value: number }
   | { ok: false; reason: string; minPurchaseUsd?: number }
 
 export async function checkCoupon(code: string, subtotalUsd: number): Promise<CouponCheck> {
@@ -142,7 +143,7 @@ export async function checkCoupon(code: string, subtotalUsd: number): Promise<Co
 
     const result = data as ValidateCouponResult
     if (result.ok) {
-      return { ok: true, code: result.code, discountUsd: Number(result.discount_usd) }
+      return { ok: true, code: result.code, discountUsd: Number(result.discount_usd), kind: result.kind, value: Number(result.value) }
     }
     return {
       ok: false,
