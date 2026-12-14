@@ -50,7 +50,7 @@ mkdirSync(SALIDA, { recursive: true })
 
 const W = 9638
 const CEBRA = 'F7F9FB'
-const FECHA = '13 de diciembre de 2026'
+const FECHA = '14 de diciembre de 2026'
 const VERSION = '1.0 — Entrega del Hito 3'
 
 // ─────────────────────────────────────────────────────────────── utilidades
@@ -225,7 +225,7 @@ function control(detalle) {
   return [
     new Paragraph({ text: 'Ficha de Control del Documento', heading: HeadingLevel.HEADING_1, spacing: { before: 0, after: 200 } }),
     p('Esta sección registra las versiones del documento, su responsable y los cambios incorporados. Las firmas se consignan al formalizar la aprobación.'),
-    tabla(['Fecha', 'Versión', 'Autor(es)', 'Detalles de la Revisión / Cambios'], [['13/12/2026', '1.0', 'Cielo Medina', detalle]], [1300, 1100, 2200, 4426]),
+    tabla(['Fecha', 'Versión', 'Autor(es)', 'Detalles de la Revisión / Cambios'], [['14/12/2026', '1.0', 'Cielo Medina', detalle]], [1300, 1100, 2200, 4426]),
     espacio(260),
     h2('Firmas y Aprobaciones'),
     tabla(
