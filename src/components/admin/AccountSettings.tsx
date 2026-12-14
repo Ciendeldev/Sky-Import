@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { changeOwnPassword, createPanelAccount, resetPanelPassword, setPanelAccess } from '@/lib/admin/account-actions'
+import { changeOwnPassword, createPanelAccount, deletePanelAccount, resetPanelPassword, setPanelAccess } from '@/lib/admin/account-actions'
 import type { PanelAccount } from '@/lib/admin/account-policy'
 import type { ActionResult } from '@/lib/admin/actions'
 
@@ -64,7 +64,49 @@ export function OwnPasswordForm() {
 
 /** Qué se está haciendo sobre qué cuenta. Una sola a la vez: dos formularios
  *  abiertos con dos mensajes distintos se leen mal y se confunden. */
-type Task = { account: PanelAccount; mode: 'reset' | 'revoke' | 'restore' }
+type Task = { account: PanelAccount; mode: 'reset' | 'revoke' | 'restore' | 'delete' }
+
+function DeleteSubmit({ disabled }: { disabled: boolean }) {
+  const { pending } = useFormStatus()
+  return <button className="a-btn a-btn--danger" type="submit" disabled={disabled || pending}>
+    {pending ? 'Borrando…' : 'Borrar definitivamente'}</button>
+}
+
+/**
+ * Borrar no se deshace, así que pide escribir el usuario, como al borrar un
+ * pedido. Al terminar queda solo el aviso: la fila ya no existe y un segundo
+ * envío no tendría a quién borrar.
+ */
+function DeleteAccount({ account, onClose }: { account: PanelAccount; onClose: () => void }) {
+  const [state, formAction] = useActionState(deletePanelAccount, null)
+  const [typed, setTyped] = useState('')
+  if (state?.ok) return <div className="a-account-footer">
+    <p className="a-note a-note--ok" role="status">{state.message}</p>
+    <button type="button" className="a-btn" onClick={onClose}>Cerrar</button>
+  </div>
+  const coincide = typed.trim().toLowerCase() === account.username.toLowerCase()
+  return <>
+    <h3 className="a-account-subtitle">Borrar la cuenta de {account.username}</h3>
+    <form action={formAction} aria-label={'Borrar la cuenta de ' + account.username}>
+      <input type="hidden" name="user_id" value={account.userId} />
+      <div className="a-grid a-grid--2">
+        <div>
+          <label className="a-label" htmlFor="delete-confirm">Escribí {account.username} para confirmar</label>
+          <input id="delete-confirm" name="confirm_username" className="a-field a-num" value={typed} onChange={e => setTyped(e.target.value)}
+            autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={32} required />
+        </div>
+      </div>
+      <div className="a-account-footer">
+        <p className="a-hint">Se borra para siempre: el usuario y su contraseña dejan de existir y no hay forma de recuperarlos. Lo que hizo en la tienda queda en la bitácora. Si solo querés que no entre, usá Retirar acceso.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="a-btn" onClick={onClose}>Cancelar</button>
+          <DeleteSubmit disabled={!coincide} />
+        </div>
+      </div>
+      {state && !state.ok && <p className="a-note a-note--error mt-4" role="alert">{state.error}</p>}
+    </form>
+  </>
+}
 
 export function UserManagement({ accounts, currentUserId }: { accounts: PanelAccount[]; currentUserId: string }) {
   const [task, setTask] = useState<Task | null>(null)
@@ -93,15 +135,18 @@ export function UserManagement({ accounts, currentUserId }: { accounts: PanelAcc
               aria-expanded={task?.account.userId === account.userId && task.mode === 'reset'}>Restablecer clave</button>
             <button type="button" className="a-btn" onClick={() => setTask({ account, mode: account.revokedAt ? 'restore' : 'revoke' })}
               aria-label={(account.revokedAt ? 'Devolver el acceso a ' : 'Retirar el acceso a ') + account.username}
-              aria-expanded={task?.account.userId === account.userId && task.mode !== 'reset'}>
+              aria-expanded={task?.account.userId === account.userId && (task.mode === 'revoke' || task.mode === 'restore')}>
               {account.revokedAt ? 'Devolver acceso' : 'Retirar acceso'}</button>
+            <button type="button" className="a-btn a-btn--danger" onClick={() => setTask({ account, mode: 'delete' })}
+              aria-label={'Borrar la cuenta de ' + account.username}
+              aria-expanded={task?.account.userId === account.userId && task.mode === 'delete'}>Borrar</button>
           </div> : <span className="a-hint">—</span>}</td>
         </tr>)}</tbody>
       </table>
     </div>
 
     {task && <div className="a-account-body a-account-divider" key={task.account.userId + task.mode}>
-      {task.mode === 'reset' ? <>
+      {task.mode === 'delete' ? <DeleteAccount account={task.account} onClose={() => setTask(null)} /> : task.mode === 'reset' ? <>
         <h3 className="a-account-subtitle">Restablecer contraseña de {task.account.username}</h3>
         <AccountForm action={resetPanelPassword} label={'Restablecer contraseña de ' + task.account.username}>
           <input type="hidden" name="user_id" value={task.account.userId} />
@@ -147,7 +192,7 @@ export function UserManagement({ accounts, currentUserId }: { accounts: PanelAcc
           <div><label className="a-label" htmlFor="account-role">Rol</label><select id="account-role" className="a-field" disabled defaultValue="admin"><option value="admin">Administrador</option></select></div>
         </div>
         <div className="a-account-footer">
-          <p className="a-hint">Solo el moderador crea usuarios, restablece contraseñas y retira accesos. Las nuevas cuentas administran la tienda.</p>
+          <p className="a-hint">Solo el moderador crea usuarios, restablece contraseñas, retira accesos y borra cuentas. Las nuevas cuentas administran la tienda.</p>
           <Submit busy="Creando…"><span aria-hidden="true">＋</span> Crear usuario</Submit>
         </div>
       </AccountForm>

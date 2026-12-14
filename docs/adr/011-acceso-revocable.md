@@ -47,3 +47,16 @@ Pruebas unitarias: retiro que escribe fecha y devolución que escribe `null`, si
 que se llame nunca a `deleteUser`; negativa a autorrevocarse; negativa a revocar
 a otro moderador; rechazo de intenciones vacías, inventadas y con mayúsculas
 distintas; y el listado informando el estado real de cada cuenta.
+
+## Actualización del 14/12/2026: borrado definitivo
+Retirar el acceso sigue siendo la vía para alguien que puede volver. Para quien
+no vuelve, el moderador ahora también puede borrar la cuenta
+(`deletePanelAccount`). Borra la identidad en Auth y, por `on delete cascade`,
+la fila de `admin_users`. El disparador de auditoría anota el borrado con los
+datos de la fila, así que el rastro que esta decisión quería conservar no se
+pierde con la cuenta.
+
+Hereda los límites del retiro: nadie se borra a sí mismo ni borra a un
+moderador. Suma uno propio, igual que la baja de pedidos: hay que escribir el
+nombre de usuario para que se habilite el botón y el servidor vuelve a
+comprobarlo. Un clic en la fila equivocada no alcanza.

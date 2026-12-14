@@ -13,7 +13,7 @@ vi.mock('@/lib/admin/auth', () => ({
 vi.mock('@/lib/supabase/server', () => ({
   hasSupabaseAdmin: true, supabaseAdmin: mocks.service, supabaseServer: mocks.server, supabasePasswordCheck: mocks.verifier,
 }))
-import { changeOwnPassword, createPanelAccount, listPanelAccounts, resetPanelPassword, setPanelAccess } from '@/lib/admin/account-actions'
+import { changeOwnPassword, createPanelAccount, deletePanelAccount, listPanelAccounts, resetPanelPassword, setPanelAccess } from '@/lib/admin/account-actions'
 import { panelRole, passwordError } from '@/lib/admin/account-policy'
 
 const actor = { userId: '11111111-1111-4111-a111-111111111111', username: 'owner', email: 'owner@example.invalid', role: 'moderator' }
@@ -34,7 +34,7 @@ describe('límites de privilegios', () => {
   })
   it.each(['sin sesión', 'administrador'])('niega todas las operaciones privilegiadas: %s', async () => {
     mocks.requireModerator.mockRejectedValue(new Error('NO_AUTORIZADO'))
-    for (const action of [createPanelAccount, resetPanelPassword, setPanelAccess]) expect((await action(null, form({}))).ok).toBe(false)
+    for (const action of [createPanelAccount, resetPanelPassword, setPanelAccess, deletePanelAccount]) expect((await action(null, form({}))).ok).toBe(false)
     await expect(listPanelAccounts()).rejects.toThrow('NO_AUTORIZADO')
     expect(mocks.service).not.toHaveBeenCalled()
   })
@@ -200,5 +200,57 @@ describe('acceso revocable', () => {
   it('si Auth entero falla, avisa en vez de inventar roles', async () => {
     listado([], { message: 'boom' })
     await expect(listPanelAccounts()).rejects.toThrow('No se pudieron cargar los usuarios.')
+  })
+})
+
+describe('borrado de cuentas', () => {
+  const otro = '44444444-4444-4444-a444-444444444444'
+  function cuentaAjena(role: 'admin' | 'moderator', errorBorrado: unknown = null) {
+    const deleteUser = vi.fn().mockResolvedValue({ error: errorBorrado })
+    const update = vi.fn()
+    mocks.service.mockReturnValue({
+      from: () => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { user_id: otro, username: 'vendedor' } }) }) }),
+        update,
+      }),
+      auth: { admin: { getUserById: async () => ({ data: { user: { app_metadata: { panel_role: role } } } }), deleteUser } },
+    })
+    return { deleteUser, update }
+  }
+
+  it('borra a un administrador ajeno cuando se escribe su usuario, sin importar mayúsculas', async () => {
+    const { deleteUser, update } = cuentaAjena('admin')
+    const result = await deletePanelAccount(null, form({ user_id: otro, confirm_username: '  Vendedor ' }))
+    expect(result).toMatchObject({ ok: true })
+    expect(deleteUser).toHaveBeenCalledExactlyOnceWith(otro)
+    // La fila de permisos se va sola por la cascada: no hay una segunda escritura que pueda quedar a medias.
+    expect(update).not.toHaveBeenCalled()
+    expect(mocks.revalidate).toHaveBeenCalledWith('/admin/configuracion')
+  })
+
+  it.each(['', 'vendedo', 'otro'])('sin el usuario escrito exacto no borra nada: «%s»', async (typed) => {
+    const { deleteUser } = cuentaAjena('admin')
+    const result = await deletePanelAccount(null, form({ user_id: otro, confirm_username: typed }))
+    expect(result.ok).toBe(false)
+    expect(result.error).toContain('vendedor')
+    expect(deleteUser).not.toHaveBeenCalled()
+  })
+
+  it('el moderador no puede borrarse a sí mismo', async () => {
+    expect((await deletePanelAccount(null, form({ user_id: actor.userId, confirm_username: actor.username }))).ok).toBe(false)
+    expect(mocks.service).not.toHaveBeenCalled()
+  })
+
+  it('no permite borrar a otro moderador, aunque se escriba su usuario', async () => {
+    const { deleteUser } = cuentaAjena('moderator')
+    expect((await deletePanelAccount(null, form({ user_id: otro, confirm_username: 'vendedor' }))).ok).toBe(false)
+    expect(deleteUser).not.toHaveBeenCalled()
+  })
+
+  it('si Auth no borra, avisa y no da el borrado por hecho', async () => {
+    cuentaAjena('admin', { message: 'boom' })
+    const result = await deletePanelAccount(null, form({ user_id: otro, confirm_username: 'vendedor' }))
+    expect(result.ok).toBe(false)
+    expect(mocks.revalidate).not.toHaveBeenCalled()
   })
 })

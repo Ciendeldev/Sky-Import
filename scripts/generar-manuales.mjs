@@ -322,7 +322,7 @@ function manualUsuario() {
         ['Perfil', 'Qué puede hacer'],
         [
           ['Administrador', 'Gestiona productos, variantes, stock, precios, tasa de cambio, cupones y el seguimiento de pedidos. Cambia su propia contraseña.'],
-          ['Moderador', 'Todo lo anterior y, además, crea cuentas de administrador, restablece contraseñas ajenas, retira o devuelve el acceso al panel y elimina pedidos.'],
+          ['Moderador', 'Todo lo anterior y, además, crea cuentas de administrador, restablece contraseñas ajenas, retira o devuelve el acceso al panel, borra cuentas de administrador y elimina pedidos.'],
         ],
         [2200, 7426],
       ),
@@ -533,6 +533,15 @@ function manualUsuario() {
       p('En la fila del usuario, pulsar **Restablecer clave**, escribir la nueva contraseña y confirmar. No se puede restablecer la clave de un moderador ni la propia por esta vía (la propia se cambia en 9.2).'),
       negrita('Retirar o devolver el acceso'),
       p('Cuando alguien deja de trabajar en la tienda, pulsar **Retirar acceso** en su fila. La columna **Estado** pasa a indicar que el acceso fue retirado y la persona queda fuera del panel de inmediato, aunque tenga una sesión abierta. La cuenta no se borra: con **Devolver acceso** vuelve a entrar con la contraseña que ya tenía. Nadie puede retirarse el acceso a sí mismo ni retirárselo a un moderador.'),
+      negrita('Borrar una cuenta'),
+      p('Si la persona no va a volver, la cuenta se puede borrar para siempre. A diferencia de retirar el acceso, esto no se deshace.'),
+      ...pasos([
+        'En la fila del usuario, pulsar **Borrar**. Debajo de la tabla aparece «Borrar la cuenta de …».',
+        'Escribir el nombre de usuario en el campo de confirmación. Mientras no coincida, **Borrar definitivamente** queda deshabilitado.',
+        'Pulsar **Borrar definitivamente**. Aparece el aviso «Se borró la cuenta de …» y la fila desaparece de la tabla.',
+      ]),
+      ...captura('borrar-cuenta.png', 'Confirmación del borrado: el botón se habilita al escribir el usuario.', { altoMax: 560 }),
+      p('El usuario y su contraseña dejan de existir y el nombre queda libre para una cuenta nueva. Lo que esa persona hizo en la tienda sigue registrado en la bitácora de auditoría. Nadie puede borrarse a sí mismo ni borrar a un moderador.'),
 
       // ─────────────────────────────── 10
       h1('10. De dónde vienen los pedidos: el recorrido del cliente'),
@@ -744,7 +753,7 @@ function manualSeguridad() {
           ['settings, shipping_zones', 'SELECT', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT, INSERT, UPDATE, DELETE'],
           ['coupons', 'Sin acceso (solo validate_coupon)', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT, INSERT, UPDATE, DELETE'],
           ['orders, order_items', 'Sin acceso (solo place_order)', 'SELECT, UPDATE', 'SELECT, UPDATE, DELETE (delete_order)'],
-          ['admin_users', 'Sin acceso', 'SELECT', 'SELECT; alta, restablecimiento y retiro vía servidor'],
+          ['admin_users', 'Sin acceso', 'SELECT', 'SELECT; alta, restablecimiento, retiro y borrado vía servidor'],
           ['audit_log', 'Sin acceso', 'SELECT', 'SELECT'],
           ['Esquema (DDL)', 'Sin acceso', 'Sin acceso', 'Sin acceso: las migraciones se aplican por el responsable técnico'],
         ],
@@ -779,7 +788,8 @@ grant execute on function public.place_order(jsonb, jsonb, text, text)
   to anon, authenticated;`),
       h2('2.4 Separación de Funciones'),
       bullet('Nadie puede retirarse el acceso a sí mismo: dejaría la tienda sin nadie que pueda devolverlo.'),
-      bullet('Ningún moderador puede ser restablecido ni suspendido desde el panel.'),
+      bullet('Nadie puede borrar su propia cuenta ni la de un moderador. Borrar exige escribir el nombre de usuario y queda registrado en audit_log.'),
+      bullet('Ningún moderador puede ser restablecido, suspendido ni borrado desde el panel.'),
       bullet('El moderador cambia su propia contraseña como cualquier usuario, demostrando la actual.'),
       bullet('La intención de retirar o devolver el acceso viaja escrita (revoke / restore); cualquier otro valor se rechaza.'),
       bullet('El rol de moderador nunca se lee de datos editables por el usuario ni de un token sin validar.'),
@@ -811,7 +821,8 @@ grant execute on function public.place_order(jsonb, jsonb, text, text)
       ...pasos([
         'El moderador pulsa Retirar acceso el mismo día de la salida.',
         'El retiro rige en la aplicación y en la base de datos: la cuenta pierde el panel y la escritura aunque tenga la sesión abierta.',
-        'La cuenta no se borra, para conservar el rastro; Devolver acceso revierte un error.',
+        'Retirar no borra la cuenta, y Devolver acceso revierte un error.',
+        'Si la persona no va a volver, Borrar elimina la cuenta para siempre tras escribir su usuario; audit_log conserva lo que hizo.',
       ]),
       p('Revisión mensual: el moderador verifica que solo el personal actual tenga acceso activo.'),
       h2('2.7 Sesiones'),
@@ -1014,7 +1025,7 @@ await supabase.rpc('place_order', { p_items, p_customer, p_zone_slug, p_coupon_c
         ['Incidente', 'Respuesta inmediata', 'Seguimiento'],
         [
           ['Contraseña de un administrador expuesta', 'El moderador la restablece o retira el acceso.', 'Revisar en audit_log los cambios de esa cuenta.'],
-          ['Empleado desvinculado', 'Retirar acceso el mismo día.', 'Revisión mensual de cuentas.'],
+          ['Empleado desvinculado', 'Retirar acceso el mismo día; borrar la cuenta si no va a volver.', 'Revisión mensual de cuentas.'],
           ['Contraseña del moderador expuesta', 'Cambiarla; si no es posible, restablecerla en Supabase.', 'Revisar cuentas creadas y accesos devueltos en audit_log.'],
           ['Clave de servicio expuesta', 'Rotarla en Supabase, actualizar Vercel y publicar.', 'Revisar admin_users y registros de autenticación.'],
           ['Pedidos falsos que reservan stock', 'Cancelarlos desde el panel.', 'Evaluar un límite por origen (capítulo 7).'],

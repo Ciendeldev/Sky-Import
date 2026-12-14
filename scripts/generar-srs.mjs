@@ -586,7 +586,7 @@ const RF = [
     sintaxis:
       'Cuando el moderador registre una nueva cuenta [Condición], el módulo de configuración [Sujeto] deberá crear [Acción] una identidad de administrador con su nombre de usuario y contraseña [Objeto], sin capacidad de otorgar el rol de moderación [Restricción].',
     descripcion:
-      'El panel distingue dos perfiles. El administrador opera la tienda —catálogo, existencias, precios, cupones y pedidos— y no accede a la gestión de cuentas. El moderador suma la potestad de crear usuarios, restablecer contraseñas ajenas y retirar accesos. El rol reside en los metadatos que el proveedor de autenticación reserva al servidor, nunca en un campo editable ni en el formulario, de modo que toda cuenta creada desde el panel nace como administrador.',
+      'El panel distingue dos perfiles. El administrador opera la tienda —catálogo, existencias, precios, cupones y pedidos— y no accede a la gestión de cuentas. El moderador suma la potestad de crear usuarios, restablecer contraseñas ajenas, retirar accesos y borrar cuentas. El rol reside en los metadatos que el proveedor de autenticación reserva al servidor, nunca en un campo editable ni en el formulario, de modo que toda cuenta creada desde el panel nace como administrador.',
     pre: [
       '1. Existe una sesión activa cuyo rol verificado es el de moderador.',
       '2. El nombre de usuario no está en uso y la contraseña alcanza los doce caracteres.',
@@ -605,23 +605,25 @@ const RF = [
     ficha: { numero: 20, componentes: true },
     figuras:
       'Figura 24b, RF18. Figura 25, componente «Gestión de cuentas» y políticas RLS dentro de PostgreSQL. Ficha completa de la función: Figura 20.',
-    nombre: 'Retiro y restitución del acceso',
+    nombre: 'Retiro, restitución y borrado de cuentas',
     sintaxis:
-      'Cuando el moderador retire el acceso de una cuenta [Condición], el sistema [Sujeto] deberá impedir [Acción] tanto el ingreso al panel como las escrituras administrativas protegidas por las políticas de acceso [Objeto], de forma reversible y sin eliminar la identidad de la cuenta [Restricción].',
+      'Cuando el moderador retire el acceso de una cuenta [Condición], el sistema [Sujeto] deberá impedir [Acción] tanto el ingreso al panel como las escrituras administrativas protegidas por las políticas de acceso [Objeto], de forma reversible y sin eliminar la identidad de la cuenta [Restricción]. Cuando el moderador confirme el borrado escribiendo el nombre de usuario [Condición], el sistema [Sujeto] deberá eliminar [Acción] la identidad y su pertenencia al panel [Objeto], de forma definitiva y dejando constancia en la bitácora de auditoría [Restricción].',
     descripcion:
-      'La baja de un colaborador no elimina su cuenta: se marca la fecha de retiro y se conserva su identidad para poder restituir el acceso. Esta conservación no equivale a una bitácora histórica de las operaciones realizadas por cada administrador. La función de autorización consultada por las políticas de seguridad por fila comprueba el acceso vigente, de modo que una cuenta retirada deja de habilitar escrituras administrativas aunque conserve su sesión. Ninguna cuenta puede retirarse a sí misma ni retirar a otro moderador.',
+      'La baja de un colaborador admite dos vías. Retirar el acceso no elimina la cuenta: se marca la fecha de retiro y se conserva su identidad para poder restituir el acceso. Esta conservación no equivale a una bitácora histórica de las operaciones realizadas por cada administrador. La función de autorización consultada por las políticas de seguridad por fila comprueba el acceso vigente, de modo que una cuenta retirada deja de habilitar escrituras administrativas aunque conserve su sesión. Borrar la cuenta, en cambio, es definitivo: elimina la identidad del servicio de autenticación y, por la clave foránea con borrado en cascada, su fila en admin_users; para confirmarlo hay que escribir el nombre de usuario, y el disparador de auditoría registra la fila borrada. Ninguna cuenta puede retirarse ni borrarse a sí misma, ni retirar o borrar a otro moderador.',
     pre: [
       '1. Existe una sesión activa cuyo rol verificado es el de moderador.',
       '2. La cuenta afectada es distinta de la propia y no ostenta el rol de moderación.',
+      '3. Para borrar, el nombre de usuario escrito coincide con el de la cuenta, sin distinguir mayúsculas.',
     ],
     post: [
       '1. UPDATE sobre admin_users.revoked_at, con marca temporal al retirar y valor nulo al restituir.',
       '2. La función is_admin() deja de autorizar a la cuenta y las políticas que dependen de ella bloquean la escritura administrativa.',
-      '3. La identidad y la contraseña se conservan intactas en el servicio de autenticación.',
+      '3. Al retirar, la identidad y la contraseña se conservan intactas en el servicio de autenticación.',
+      '4. Al borrar, la identidad se elimina del servicio de autenticación, la fila de admin_users desaparece por cascada, audit_log registra la operación con los datos anteriores y settings.updated_by queda en nulo.',
     ],
     rnf: 'RNF02 (Control de acceso), RNF10 (Trazabilidad), RNF15 (Separación de funciones)',
     prioridad:
-      'Alta. Criterio de aceptación: con el acceso retirado, una autenticación válida no habilita el panel, is_admin() devuelve falso y la escritura administrativa queda bloqueada. La evidencia de pruebas se distingue por fecha en el Apéndice C.',
+      'Alta. Criterio de aceptación: con el acceso retirado, una autenticación válida no habilita el panel, is_admin() devuelve falso y la escritura administrativa queda bloqueada. Con la cuenta borrada, deja de existir en Auth y en admin_users, y una sesión previa ya no es autorizada. La evidencia de pruebas se distingue por fecha en el Apéndice C.',
   },
   {
     id: 'RF19',
@@ -843,6 +845,7 @@ const doc = new Document({
             ['14/09/2026', '2.1', 'Cielo Medina', 'Catálogo con precios y existencias desde la base de datos; mensajes con los importes persistidos del pedido (RF11, RF12 y RF14).'],
             ['12/10/2026', '2.2', 'Cielo Medina', 'Versión impresa para aval del proyecto. Se conserva como antecedente.'],
             ['19/10/2026', '2.3', 'Cielo Medina', 'Revisión posterior al aval: redacción, integridad de pedidos, stock de variantes, accesibilidad del panel y contraste entre entorno local y publicado.'],
+            ['14/12/2026', '2.4', 'Cielo Medina', 'Ajuste previo a la defensa: página de Contacto con mapa y borrado definitivo de cuentas por el moderador (RF18).'],
             ['13/12/2026', '2.4', 'Cielo Medina', 'Revisión contra la rúbrica del Hito 1: términos ambiguos sustituidos por criterios medibles, metas de negocio cuantificadas, restricción de lenguaje con su excepción justificada, esquema de pantallas, hardware de cliente y servidor, rendimiento en usuarios concurrentes y transacciones por segundo, RPO/RTO y bitácora de auditoría.'],
           ],
           [1300, 1100, 2200, 4426],
@@ -1263,7 +1266,7 @@ const doc = new Document({
             ['RNF12', 'Fiabilidad y respaldo', 'Una copia de seguridad lógica diaria, verificada mediante restauración en una base aislada. RPO: 24 horas. RTO: 4 horas.', 'Cada copia se restaura en PostgreSQL local aislado y se comparan todos los registros y políticas antes de conservarla. Restauración correcta comprobada el 19/10/2026. Procedimiento en el Manual de Seguridad, capítulo 4.', 'Alta'],
             ['RNF13', 'Mantenibilidad', 'Toda modificación debe superar lint, tipos, pruebas unitarias y compilación (npm run verify) con 0 errores, y toda decisión estructural se registra en docs/adr.', '19/10/2026: 158 pruebas unitarias, tipos y análisis estático correctos. Navegador y PostgreSQL comprobados por separado; resultados y límites en el Apéndice C.', 'Media-Alta'],
             ['RNF14', 'Privacidad', 'Se solicitan los datos necesarios para coordinar la entrega.', 'Los formularios no exigen documento de identidad, fecha de nacimiento ni datos de pago, y no tienen campos específicos para ellos. Los campos libres se destinan a observaciones del pedido.', 'Alta'],
-            ['RNF15', 'Separación de funciones', 'La gestión de cuentas y la baja de pedidos se reservan al moderador. La autorización se comprueba en el servidor y, donde corresponde, en las políticas de base de datos.', 'Criterio: un administrador no puede crear cuentas, restablecer claves ajenas, retirar accesos ni dar de baja pedidos, incluso invocando directamente las operaciones. Verificación histórica diferenciada en el Apéndice C.', 'Alta'],
+            ['RNF15', 'Separación de funciones', 'La gestión de cuentas y la baja de pedidos se reservan al moderador. La autorización se comprueba en el servidor y, donde corresponde, en las políticas de base de datos.', 'Criterio: un administrador no puede crear cuentas, restablecer claves ajenas, retirar accesos, borrar cuentas ni dar de baja pedidos, incluso invocando directamente las operaciones. Verificación histórica diferenciada en el Apéndice C.', 'Alta'],
           ],
           [900, 1700, 2400, 2626, 1400],
         ),
@@ -1310,7 +1313,7 @@ const doc = new Document({
             ['orders', 'Pedidos con estado, importes y tasa históricos; stock_released controla la restitución. Conservan un código de cupón opcional sin FK.', 'PK: id · UNIQUE: number (secuencia) · FK opcional: zone_slug'],
             ['order_items', 'Líneas de pedido, con nombre, SKU y precio históricos. Producto y variante pueden quedar nulos.', 'PK: id · FK: order_id · FK opcionales: product_id, variant_id · CHECK: qty > 0'],
             ['settings', 'Configuración por clave: tasa de cambio, umbrales comerciales y contacto.', 'PK: key'],
-            ['admin_users', 'Pertenencia al panel y estado de acceso. revoked_at permite retirar y restituir acceso conservando la identidad; no registra una bitácora de operaciones.', 'PK / FK a auth.users: user_id · UNIQUE: username'],
+            ['admin_users', 'Pertenencia al panel y estado de acceso. revoked_at permite retirar y restituir acceso conservando la identidad; no registra una bitácora de operaciones. Borrar la identidad en Auth elimina la fila por cascada.', 'PK / FK a auth.users (borrado en cascada): user_id · UNIQUE: username'],
           ],
           [1900, 3626, 3500],
         ),

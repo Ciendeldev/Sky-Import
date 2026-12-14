@@ -31,7 +31,7 @@ save('casos-de-uso-publico',publicSvg)
 
 // Figura 24b: el moderador hereda las funciones de administrador.
 const adminCases=['RF01 · Iniciar sesión','RF19 · Cambiar contraseña propia','RF12 · Administrar productos y variantes','RF13 · Controlar existencias','RF14 · Configurar precios y tasa','RF15 · Administrar cupones','RF16 · Seguir pedidos']
-const modCases=['RF17 · Crear cuentas del panel','RF18 · Retirar y devolver acceso','RF20 · Dar de baja pedidos','RF21 · Restablecer contraseña ajena']
+const modCases=['RF17 · Crear cuentas del panel','RF18 · Retirar, devolver o borrar cuentas','RF20 · Dar de baja pedidos','RF21 · Restablecer contraseña ajena']
 body=rect(250,106,705,934,'#f8fafc',C.ink)+text(602,140,'PANEL SKY IMPORT',20,C.ink,'middle',700)
 adminCases.forEach((label,i)=>{const y=185+i*64; body+=path(`M137 337 L290 ${y}`,C.gold)+usecase(605,y,630,label,C.gold)})
 modCases.forEach((label,i)=>{const y=734+i*76;body+=path(`M137 833 L290 ${y}`,C.green)+usecase(605,y,630,label,C.green)})

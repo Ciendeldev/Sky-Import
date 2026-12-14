@@ -338,10 +338,10 @@ const FICHAS = [
   },
   {
     id: 'RF18',
-    nombre: 'Retiro y restitución del acceso',
-    resumen: 'Quién puede cortar el acceso de otro y por qué el corte llega hasta la base.',
+    nombre: 'Retiro, restitución y borrado de cuentas',
+    resumen: 'Quién puede cortar o borrar la cuenta de otro y por qué el corte llega hasta la base.',
     actor: { nombre: 'Moderador', nota: 'titular · usuario «Cielo»', paleta: 'moderador' },
-    casos: ['Retirar el acceso', 'Devolver el acceso'],
+    casos: ['Retirar el acceso', 'Devolver el acceso', 'Borrar la cuenta'],
     participantes: ['Moderador', 'Configuración', 'Servidor', 'admin_users'],
     mensajes: [
       { de: 0, a: 1, texto: 'elige la cuenta y confirma' },
@@ -350,9 +350,13 @@ const FICHAS = [
       { de: 2, a: 3, texto: 'escribe o borra revoked_at' },
       { de: 3, a: 2, texto: 'estado actualizado', tipo: 'respuesta' },
       { de: 2, a: 1, texto: 'acceso retirado, o devuelto', tipo: 'respuesta' },
+      { de: 0, a: 1, texto: 'Borrar: escribe el usuario' },
+      { de: 1, a: 2, texto: 'deletePanelAccount(cuenta, usuario)' },
+      { de: 2, a: 3, texto: 'borra en Auth; la fila cae en cascada' },
+      { de: 2, a: 1, texto: 'cuenta borrada', tipo: 'respuesta' },
     ],
     componentes: ['Gestión de cuentas', 'Políticas de seguridad por fila'],
-    nota: 'La cuenta conserva su identidad para restituir el acceso. Una sesión existente no basta si is_admin() rechaza la cuenta revocada. Conservar la identidad no constituye una bitácora de todas sus operaciones.',
+    nota: 'Retirar conserva la identidad para restituir el acceso; una sesión existente no basta si is_admin() rechaza la cuenta. Borrar es definitivo, exige escribir el usuario y queda en audit_log. Nadie se retira ni se borra a sí mismo, ni a otro moderador.',
   },
   {
     id: 'RF19',

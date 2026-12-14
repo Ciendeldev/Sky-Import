@@ -137,6 +137,24 @@ test('configuración: moderador crea, administrador cambia su clave y no gestion
     await restore.getByRole('button', { name: 'Devolver el acceso', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Retirar el acceso a ' + username, exact: true })).toBeVisible({ timeout: 15000 })
     expect((await resetClient.rpc('is_admin')).data).toBe(true)
+
+    // Borrar: el botón final no se habilita hasta escribir el usuario.
+    await page.getByRole('button', { name: 'Borrar la cuenta de ' + username, exact: true }).click()
+    const erase = page.getByRole('form', { name: 'Borrar la cuenta de ' + username })
+    const confirmar = erase.getByRole('button', { name: 'Borrar definitivamente', exact: true })
+    await expect(confirmar).toBeDisabled()
+    expect((await new AxeBuilder({ page }).include('.a-main').analyze()).violations.map(v => v.id)).toEqual([])
+    await erase.getByLabel('Escribí ' + username + ' para confirmar').fill(username.toUpperCase())
+    await expect(confirmar).toBeEnabled()
+    await page.locator('section[aria-label="Gestión de usuarios"]').screenshot({ path: info.outputPath('borrar-cuenta.png') })
+    await confirmar.click()
+    await expect(page.getByRole('status').filter({ hasText: 'Se borró la cuenta de ' + username })).toBeVisible({ timeout: 15000 })
+    await expect(page.getByRole('row').filter({ hasText: username })).toHaveCount(0)
+    // Se fue de Auth y, por la cascada, de los permisos del panel.
+    expect((await service.auth.admin.getUserById(memberId)).data.user).toBeNull()
+    expect((await service.from('admin_users').select('user_id').eq('user_id', memberId)).data).toEqual([])
+    expect((await resetClient.rpc('is_admin')).data).toBe(false)
+    ids.delete(memberId)
     await resetClient.auth.signOut({ scope: 'local' })
   } finally {
     // Playwright puede adjuntar el estado del DOM al fallar, incluso sin trace.

@@ -181,3 +181,51 @@ export async function setPanelAccess(_prev: ActionResult | null, form: FormData)
       : member.data.username + ' vuelve a tener acceso con su contraseña de siempre.',
   }
 }
+
+/**
+ * BORRAR UNA CUENTA
+ *
+ * Lo que retirar el acceso no hace: la identidad se borra de Auth y, por la
+ * clave foránea con `on delete cascade`, su fila de `admin_users` con ella. No
+ * se deshace. Para alguien que se va y puede volver, lo indicado sigue siendo
+ * retirar el acceso.
+ *
+ * El rastro no se pierde. El disparador de auditoría de `admin_users` anota el
+ * borrado con los datos de la fila, la bitácora guarda `actor_id` sin clave
+ * foránea —así que lo que esa persona hizo sigue registrado— y
+ * `settings.updated_by` pasa a null en vez de impedir el borrado.
+ *
+ * Los mismos límites que retirar el acceso —nadie se borra a sí mismo ni borra
+ * a un moderador— y uno más, igual que al borrar un pedido: hay que escribir el
+ * nombre de usuario. Un clic en la fila equivocada no alcanza para perder una
+ * cuenta.
+ */
+export async function deletePanelAccount(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  const actor = await requireModerator().catch(() => null)
+  if (!actor) return denied
+  if (!hasSupabaseAdmin) return unavailable
+
+  const userId = String(form.get('user_id') ?? '')
+  if (!/^[0-9a-f-]{36}$/i.test(userId) || userId === actor.userId) return denied
+
+  const service = supabaseAdmin()
+  const member = await service.from('admin_users').select('user_id, username').eq('user_id', userId).maybeSingle()
+  if (member.error || !member.data) return denied
+  // El rol se lee de Auth, que es donde vive de verdad; la fila del panel no autoriza.
+  const target = await service.auth.admin.getUserById(userId)
+  if (target.error || !target.data.user || panelRole(target.data.user.app_metadata) === 'moderator') return denied
+
+  const typed = String(form.get('confirm_username') ?? '').trim().toLowerCase()
+  if (typed !== member.data.username.toLowerCase()) {
+    return { ok: false, error: 'Escribí ' + member.data.username + ' para confirmar el borrado.' }
+  }
+
+  const { error } = await service.auth.admin.deleteUser(userId)
+  if (error) {
+    console.error('[cuentas] deleteUser:', error.message)
+    return unavailable
+  }
+
+  revalidatePath('/admin/configuracion')
+  return { ok: true, message: 'Se borró la cuenta de ' + member.data.username + '. Ya no puede entrar y su usuario queda libre.' }
+}
