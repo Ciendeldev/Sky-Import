@@ -132,11 +132,7 @@ export function Footer() {
               ) : null}
               <div>
                 <dt className="u-label normal-case tracking-normal">{t('footer.email')}</dt>
-                <dd>
-                  <a href={`mailto:${CONTACT.email}`} className="u-link u-tap break-all text-fg-mid hover:text-fg">
-                    {CONTACT.email}
-                  </a>
-                </dd>
+                <dd className="mt-1 break-all text-fg-mid">{CONTACT.email}</dd>
               </div>
               <div>
                 <dt className="u-label normal-case tracking-normal">{t('footer.address')}</dt>
@@ -155,19 +151,17 @@ export function Footer() {
             </dl>
 
             <h2 className="u-label mt-8 mb-3 text-fg">{t('footer.social')}</h2>
-            <ul className="flex gap-2">
+            <ul className="space-y-2 text-[0.8125rem]">
               {SOCIAL.map((red) => (
-                <li key={red.name}>
-                  <a
-                    href={red.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={red.name}
-                    title={red.name}
-                    className="grid size-11 place-items-center rounded-part border border-rule text-fg-mid transition-colors hover:border-accent hover:text-fg"
+                <li key={red.name} className="flex items-center gap-3">
+                  <span
+                    className="grid size-9 shrink-0 place-items-center rounded-part border border-rule text-fg-mid"
+                    aria-hidden="true"
                   >
                     <IconoRed nombre={red.name} />
-                  </a>
+                  </span>
+                  <span className="sr-only">{red.name}: </span>
+                  <span className="font-mono text-fg">{red.handle}</span>
                 </li>
               ))}
             </ul>
