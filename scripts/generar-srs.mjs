@@ -1149,11 +1149,12 @@ const doc = new Document({
         tabla(
           ['Pantalla', 'Menús, botones y elementos principales'],
           [
-            ['Inicio', 'Encabezado con Catálogo, Arma tu PC, Guías, selector ES/PT, selector Gs./US$/R$ y carrito; piezas destacadas y llegadas recientes.'],
+            ['Inicio', 'Encabezado con Catálogo, Arma tu PC, Guías, Contacto, selector ES/PT, selector Gs./US$/R$ y carrito; piezas destacadas y llegadas recientes.'],
             ['Catálogo', 'Buscador sin tildes, filtros por categoría, marca y precio (conservados en la URL) y tarjetas con precio y disponibilidad.'],
             ['Ficha de producto', 'Galería, selector de variantes, ficha técnica, botón Comprar por WhatsApp, botón Agregar al carrito y barra fija en teléfono.'],
             ['Arma tu PC', 'Tablero de ranuras por componente, avisos de compatibilidad (zócalo, memoria, vataje, medidas) y total del armado.'],
             ['Carrito', 'Líneas con cantidad editable, quitar pieza, subtotal y botón Continuar.'],
+            ['Contacto', 'Botón Escribinos por WhatsApp, teléfono, correo, dirección (Jebai Center, piso 2, avenida Adrián Jara), horario de atención y redes sociales; mapa de OpenStreetMap con estilo de radar centrado en el edificio, que abre el mapa completo en otra pestaña.'],
             ['Checkout', 'Formulario de datos de entrega, zona, campo de cupón, resumen de importes y botón que registra el pedido y abre WhatsApp.'],
             ['Panel — Acceso', 'Campos Usuario y Contraseña y botón Entrar.'],
             ['Panel — Estructura común', 'Menú lateral: Tablero, Productos, Pedidos, Cupones, Precios, Configuración; recuadro Sesión con Ver tienda y Salir.'],

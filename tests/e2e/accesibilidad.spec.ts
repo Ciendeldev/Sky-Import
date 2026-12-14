@@ -19,8 +19,10 @@ const RUTAS = [
   '/es/checkout',
   '/es/guias',
   '/es/guias/el-zocalo-decide',
+  '/es/contacto',
   '/pt',
   '/pt/catalogo',
+  '/pt/contacto',
 ]
 
 for (const ruta of RUTAS) {

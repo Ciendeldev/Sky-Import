@@ -220,6 +220,7 @@ test('ninguna pantalla se declara una demostración', async ({ page }) => {
     '/es/producto/geforce-rtx-5080-16gb',
     '/es/armar',
     '/es/guias',
+    '/es/contacto',
     '/es/carrito',
     '/es/checkout',
   ]

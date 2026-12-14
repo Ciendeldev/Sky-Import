@@ -17,6 +17,7 @@ const NAV = [
   { href: '/catalogo', key: 'nav.catalog' },
   { href: '/armar', key: 'nav.build' },
   { href: '/guias', key: 'nav.guides' },
+  { href: '/contacto', key: 'nav.contact' },
 ] as const
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {

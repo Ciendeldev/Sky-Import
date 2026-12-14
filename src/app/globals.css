@@ -2818,3 +2818,15 @@ html[data-pointer='hidden'] [contenteditable='true'] {
   .gpu5090-stage { min-height: 370px; }
   .gpu5090-stage > div:last-child .u-label { letter-spacing: 0.07em; }
 }
+
+/* Mapa de contacto: la zona del Microcentro late como las de un radar de
+   videojuego. Con movimiento reducido el anillo no se dibuja: la zona
+   punteada ya dice dónde es, y un pulso detenido sería un borde de más. */
+@keyframes radar-pulso {
+  from { transform: scale(0.55); opacity: 0.8; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+.u-radar-pulso { animation: radar-pulso 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .u-radar-pulso { display: none; }
+}
